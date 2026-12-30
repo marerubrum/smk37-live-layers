@@ -36,6 +36,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           ./web/sim/build.ps1 -ZigPath "$env:RUNNER_TEMP/zig-x86_64-windows-0.17.1/zig.exe" -WasmOptPath "$env:RUNNER_TEMP/binaryen-version_133/bin/wasm-opt.exe" -Voices 16 -DebugVoicePool
+          node tests/sim_start_synth_test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Simulator startup test failed' }
           node tests/midi_device_ui_test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Local MIDI UI test failed' }
           $env:SMK_TEST_STATIC = '1'

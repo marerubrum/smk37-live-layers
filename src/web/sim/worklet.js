@@ -21,6 +21,7 @@ class LGS extends AudioWorkletProcessor {
       }
       this.ex.sim_splash_set(5000);   // the start-up splash, like the keyboard
       if (this.ex.sim_init(44100) !== 0) throw new Error("sim_init failed");
+      this.ex.sim_start_synth();
       if (o.master !== undefined) this.ex.sim_master(o.master);
       const keyCurve = Number.isInteger(o.keyCurve) ? o.keyCurve : (o.curve | 0);
       const padCurve = Number.isInteger(o.padCurve) ? o.padCurve : (o.curve | 0);

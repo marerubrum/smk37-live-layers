@@ -67,10 +67,9 @@
     const oldCurve = Number.isInteger(saved.curve) && saved.curve >= 0 && saved.curve <= 2 ? saved.curve : 0;
     S.keyCurve = Number.isInteger(saved.keyCurve) && saved.keyCurve >= 0 && saved.keyCurve < 4 ? saved.keyCurve : oldCurve;
     S.padCurve = Number.isInteger(saved.padCurve) && saved.padCurve >= 0 && saved.padCurve < 4 ? saved.padCurve : oldCurve;
-    S.mode = saved.mode === 1 ? 1 : 0;
   } catch (e) {}
   const saveSettings = () => {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ keyCurve: S.keyCurve, padCurve: S.padCurve, mode: S.mode })); } catch (e) {}
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ keyCurve: S.keyCurve, padCurve: S.padCurve })); } catch (e) {}
   };
 
   // user data (favorites, performances): the firmware's own image, kept in localStorage
