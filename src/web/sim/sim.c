@@ -149,6 +149,8 @@ EXPORT int sim_init(uint32_t rate)
     return 0;
 }
 EXPORT uint32_t sim_rate(void) { return FS; }
+/* The browser starts on the synth performance without changing hardware boot defaults. */
+EXPORT void sim_start_synth(void) { controller_mode_set(0u, 0u); }
 EXPORT int sim_pad_filter(uint32_t cutoff) { if (cutoff > 127u) return 0; ctl_pad_cutoff = cutoff; return 1; }
 EXPORT float *sim_out_l(void) { return out_l; }
 EXPORT void sim_transport(uint32_t connected) { lgs_ctl_transport(&controller, connected); }

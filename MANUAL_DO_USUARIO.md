@@ -191,6 +191,8 @@ As páginas detalhadas de oscilador, filtro, LFO, polifonia e saída são do mot
 
 O simulador funciona no computador e contém uma representação do SMK, tela ampliada, editor MIDI e Biblioteca. Para construí-lo e iniciá-lo, siga [as instruções de desenvolvimento](src/web/sim/README.md). No navegador, clique em **Iniciar áudio** para ouvir pelo computador.
 
+O simulador inicia na performance do modo synth. Durante a sessão, segure **PATCH** para alternar entre synth e MIDI. Essa escolha de inicialização não altera o comportamento do SMK físico.
+
 Para conectar o SMK, use **Conectar SMK** no topo, permita MIDI e mensagens SysEx quando o navegador solicitar e, se necessário, selecione as portas de entrada e saída. Apenas conectar não grava configurações. O simulador não reproduz o caminho físico de retorno de áudio USB do SMK.
 
 ### Perfis da aba MODO MIDI
