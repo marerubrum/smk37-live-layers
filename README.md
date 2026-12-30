@@ -6,7 +6,7 @@ The keyboard can be used as a standalone three-layer synthesizer or as a MIDI co
 
 **Português:** consulte o [manual do usuário](MANUAL_DO_USUARIO.md) para controles, navegação, efeitos, biblioteca e backups.
 
-The current development source is **1.6.18**. The published firmware is available in [releases](https://github.com/marerubrum/smk37-live-layers/releases); a first-install procedure has not been validated. See [the project review](DOCs/open-source-review.md) for provenance and testing limitations. Some older development checkouts contain an inherited **0.1.14** package; it is not this version.
+The current source version is **1.7.0**. Published firmware is available in [releases](https://github.com/marerubrum/smk37-live-layers/releases); a first-install procedure has not been validated. See [the project review](DOCs/open-source-review.md) for provenance and testing limitations. Some older development checkouts contain an inherited **0.1.14** package; it is not this version.
 
 ## Provenance and license
 
@@ -14,7 +14,7 @@ SMK37 Live Layers contains code derived from the GPL-3.0-only LiveGomezSynth/SMK
 
 ## Current status
 
-- Current milestone: `1.6.0`; current development version: `1.6.18`. Version 1.6.18 caches imported DX7 names on the performance screen to avoid repeated flash reads; the owner reported improved response with the experimental build. Version 1.6.17 adds a doubled-octave FM6 piano as factory preset 1 and shifts the three earlier factory presets to slots 2–4. Version 1.6.16 extends synth command-pad rebound suppression. Regular builds still need physical validation. The synth interface review is complete, and CPU optimization is in progress. Some detailed measurements remain in the private development workspace and are not included here.
+- Current milestone and source version: `1.7.0`. This milestone includes a Portuguese user manual, rebound suppression for synth command pads, a new octave-layered FM6 Piano 1 factory preset, and faster response when imported DX7 names are displayed during performance. The owner tested the pad and DX7 changes on experimental builds; the final 1.7.0 package and long-duration stability still need physical validation. Some detailed measurements remain in the private development workspace and are not included here.
 - MIDI mode supports Bass Down, stereo or summed mono USB audio, automatic output gain, a linked peak limiter and underflow smoothing. The owner accepted the experimental behavior in practical use; the final regular packages have not themselves been validated on the instrument.
 - The owner confirmed physical MIDI and USB audio with Audio Evolution, pad CC and colors, catalog selection, performance and preset backup recovery, and the displayed parameters of all four synth effects. These reports do not validate every backup scenario or long-duration stability.
 - Mixed FM6 and SYN audio deadline overruns occurred during both stable and experimental testing; a restart remains unexplained. The C05 experimental test showed lower mixer-group time with two layers and zero sends, and the owner reported no audible issue. This does not establish stability under every load.

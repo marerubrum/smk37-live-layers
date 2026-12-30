@@ -1,6 +1,6 @@
 # SMK37 Live Layers — manual do usuário
 
-Este manual descreve o firmware **1.6.18** em desenvolvimento e o simulador correspondente. O projeto é independente e desenvolvido para o **M-VAVE SMK-37 Pro**. Não presuma que o pacote funcione no Elite, no MKE-P37 ou em outro instrumento.
+Este manual descreve o firmware **1.7.0** e o simulador correspondente. O projeto é independente e desenvolvido para o **M-VAVE SMK-37 Pro**. Não presuma que o pacote funcione no Elite, no MKE-P37 ou em outro instrumento.
 
 Para orientações antes de instalar, leia [instalação e recuperação](DOCs/install-safety.md). O procedimento completo de primeira instalação a partir do firmware original ainda não foi validado para esta versão. Preserve um backup completo do instrumento, incluindo a calibração, além dos backups de dados feitos no simulador.
 
