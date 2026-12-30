@@ -1,4 +1,4 @@
-# LiveGomezSynth firmware (`/src`)
+# SMK37 Live Layers source (`/src`)
 
 **Current SMK37 Live Layers source:** this file retains historical upstream material. The inherited `release/latest` and `DOCs/install-guide.md` do not describe a validated installation of the current firmware. See [publication review](../DOCs/open-source-review.md) and the [project overview](../README.md) for current status and limitations. Version 1.7.0 includes the 1.6.16–1.6.18 work: synth pad rebound suppression, a doubled-octave FM6 piano factory preset, and caching of DX7 names on the performance screen. The owner approved the pad and DX7 experimental builds; the final 1.7.0 build and long-duration stability need physical validation.
 

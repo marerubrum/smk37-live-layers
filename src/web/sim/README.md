@@ -1,4 +1,4 @@
-# LiveGomezSynth simulator: owner review guide (G1)
+# SMK37 Live Layers simulator: owner review guide
 
 The page runs the firmware's own C code (compiled to WebAssembly) on a simulated SMK-37 Pro. The panel follows the photo of the real keyboard (wheels, screen, 8 knobs, 2 x 8 pads, 4 faders, button blocks, 37 keys); the screen is also shown enlarged below it. The library provides DX7 import, favorites and three-layer performance controls. Connecting a physical SMK enables explicit MIDI transfers; normal simulator use does not write to it.
 
@@ -87,4 +87,4 @@ Computer keyboard: Z..M / Q..R rows play notes, `1` KNOB BANK, `5` FADER BANK, `
 - Screens: wording, which rows to show, colours.
 - Catalog: 349 patches (synth, FM, 6-op FM, organ, vocal and drum kits). Former FM Mock entries were replaced by FM6 variations while retaining their IDs.
 
-Known gaps of the simulator: `DOCs/sim-gaps.md`. The general SLOOP-era `ui_scenarios.mjs` and `sim_wasm_test.mjs` still describe the older PATCH/PERFORM emulator; use the targeted `fm_live_*` tests for the LiveGomezSynth FM workbench.
+Known gaps of the simulator: `DOCs/sim-gaps.md`. The general SLOOP-era `ui_scenarios.mjs` and `sim_wasm_test.mjs` still describe the older PATCH/PERFORM emulator; use the targeted `fm_live_*` tests for the simulator's FM workbench.

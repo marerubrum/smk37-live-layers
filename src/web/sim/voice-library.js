@@ -17,10 +17,10 @@
   }
   function parseBackup(value) {
     const backup = typeof value === "string" ? JSON.parse(value) : value;
-    if (!backup || backup.version !== 1 || !Array.isArray(backup.voices) || !backup.voices.length || backup.voices.length > MAX_VOICES || !backup.voices.every(isVoice)) throw Error("Invalid FM-Live voice library backup");
+    if (!backup || backup.version !== 1 || !Array.isArray(backup.voices) || !backup.voices.length || backup.voices.length > MAX_VOICES || !backup.voices.every(isVoice)) throw Error("Invalid SMK37 Live Layers voice library backup");
     return backup.voices.map((v) => ({
       name: v.name, packed: v.packed, data: v.data.slice(),
-      source: typeof v.source === "string" ? v.source.slice(0, 160) : "FM-Live library backup",
+      source: typeof v.source === "string" ? v.source.slice(0, 160) : "SMK37 Live Layers library backup",
       sourceIndex: Number.isInteger(v.sourceIndex) && v.sourceIndex >= 1 && v.sourceIndex <= 32 ? v.sourceIndex : 1,
       sourceCount: Number.isInteger(v.sourceCount) && v.sourceCount >= 1 && v.sourceCount <= 32 ? v.sourceCount : 1,
       favorite: v.favorite === true,
