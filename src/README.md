@@ -1,6 +1,6 @@
 # LiveGomezSynth firmware (`/src`)
 
-**Current SMK37 Live Layers source:** this file retains historical upstream material. The inherited `release/latest` and `DOCs/install-guide.md` do not describe a validated installation of the current firmware. See [publication review](../DOCs/open-source-review.md) and the [project overview](../README.md) for current status and limitations. Version 1.6.17 adds a doubled-octave FM6 piano as factory preset 1 and moves the previous factory presets to slots 2–4. Version 1.6.16 extends rebound suppression to synth command pads. The experimental build passed initial hardware checks; regular builds still need physical validation.
+**Current SMK37 Live Layers source:** this file retains historical upstream material. The inherited `release/latest` and `DOCs/install-guide.md` do not describe a validated installation of the current firmware. See [publication review](../DOCs/open-source-review.md) and the [project overview](../README.md) for current status and limitations. Version 1.6.18 avoids repeated DX7-name flash reads while drawing the performance screen; the experimental build improved the owner's reported keyboard response. Version 1.6.17 adds a doubled-octave FM6 piano as factory preset 1 and moves the previous factory presets to slots 2–4. Version 1.6.16 extends rebound suppression to synth command pads. Regular builds still need physical validation.
 
 Project overview, current status, risks and credits: [../README.md](../README.md).
 

@@ -285,6 +285,30 @@ static const char *pname(uint32_t id)
     for (uint32_t i = 10u; i && user_name[i - 1u] == ' '; i--) user_name[i - 1u] = 0;
     return user_name[0] ? user_name : "DX7 User";
 }
+
+/* Keep the names visible in PERFORMANCE in RAM: reading a user voice by name
+ * validates an entire flash-bank chunk and must not repeat on meter redraws. */
+static const char *performance_name(uint32_t layer)
+{
+    static struct { uint32_t id, generation; uint8_t valid; char name[11]; } cache[LGS_NLINE];
+    uint32_t id = cur.line[layer].s.patch, slot;
+    if (!id) return "---";
+    if (!lgs_user_patch_slot(id, &slot)) return pname(id);
+    if (!cache[layer].valid || cache[layer].id != id || cache[layer].generation != lgs_user_bank_generation) {
+        lgs_library_voice_t voice;
+        if (lgs_user_bank_voice(slot, &voice) != 1) { cache[layer].valid = 0u; return "DX7 User"; }
+        for (uint32_t i = 0; i < 10u; i++) {
+            uint8_t c = voice.packed[118u + i];
+            cache[layer].name[i] = c >= 32u && c <= 126u ? (char)c : ' ';
+        }
+        cache[layer].name[10] = 0;
+        for (uint32_t i = 10u; i && cache[layer].name[i - 1u] == ' '; i--) cache[layer].name[i - 1u] = 0;
+        if (!cache[layer].name[0]) memcpy(cache[layer].name, "DX7 User", 9u);
+        cache[layer].id = id; cache[layer].generation = lgs_user_bank_generation;
+        cache[layer].valid = 1u;
+    }
+    return cache[layer].name;
+}
 static const char *pshow(const lgs_patch_t *p)    /* the name without its engine prefix ("SYN ", "SP ", ...); a name that has none is shown whole */
 {
     static const char *const PFX[] = {"SYN ", "FM2 ", "FM6 ", "ORG ", "SP ", "VOC ", "DRM ", "PLY ", "SVF ", "LAD ", "SFX "};
@@ -1638,7 +1662,7 @@ static void screen_perf(void)
         o[1] = cur.line[i].s.patch && line_meter[i] ? ".:+#"[line_meter[i] - 1u] : ' ';   /* how loud the line sounds */
         o[2] = ' '; o[3] = 0;
         scat(o, i == 0u ? "EP1 " : i == 1u ? "EP2 " : "PAD ");
-        scat(o, cur.line[i].s.patch ? pname(cur.line[i].s.patch) : "---");
+        scat(o, performance_name(i));
         scat(o, cur.line[i].enabled ? "  ON" : " OFF");
         row_c[3u + i * 2u] = cur.line[i].enabled ? COL_WHITE : COL_DIM;
         o = row_t[4u + i * 2u]; o[0] = 0; row_c[4u + i * 2u] = COL_ACC;
@@ -2226,7 +2250,7 @@ static void performance_graph_draw(void)
     for (uint32_t p = 0; p < 3u; p++) {
         const lgline_t *l = &cur.line[p];
         sig[p + 1u] = l->s.patch * 65537u + l->vol * 257u + l->enabled * 31u + (active_line == p);
-        const char *name = l->s.patch ? pname(l->s.patch) : "---";
+        const char *name = performance_name(p);
         for (uint32_t j = 0; name[j]; j++) sig[p + 1u] = sig[p + 1u] * 16777619u ^ (uint8_t)name[j];
     }
     for (uint32_t band = 0; band < 4u; band++) {
@@ -2256,7 +2280,7 @@ static void performance_graph_draw(void)
             }
         } else {
             uint32_t p = band - 1u; const lgline_t *l = &cur.line[p];
-            const char *name = l->s.patch ? pname(l->s.patch) : "---";
+            const char *name = performance_name(p);
             int32_t yy = (int32_t)y;
             cv_rect(4, yy + 6, 40, 22, active_line == p ? RGB(13, 73, 145) : RGB(8, 40, 85));
             cv_text(8, yy + 9, &FONT_S, p == 0u ? "EP1" : p == 1u ? "EP2" : "PAD", COL_WHITE);

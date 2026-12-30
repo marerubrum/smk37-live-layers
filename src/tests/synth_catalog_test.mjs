@@ -4,7 +4,7 @@ const { instance } = await WebAssembly.instantiate(readFileSync(new URL('../buil
 const e = instance.exports;
 const run = ms => { for (let i = 0; i < ms; i += 2) e.sim_render(88); };
 const button = b => { e.sim_button(b, 1); run(20); e.sim_button(b, 0); run(20); };
-const pad = p => { e.sim_pad(p, 100); run(20); e.sim_pad(p, 0); run(20); };
+const pad = p => { e.sim_pad(p, 100); run(20); e.sim_pad(p, 0); run(40); };
 const enc = (i, n) => { e.sim_enc(i, n); run(30); };
 assert.equal(e.sim_init(44100), 0);
 e.sim_fm_layers_begin(); run(50);
