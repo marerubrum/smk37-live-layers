@@ -4,6 +4,8 @@
 
 The keyboard can be used as a standalone three-layer synthesizer or as a MIDI controller with USB audio playback. The simulator runs the firmware's synthesis and interface code in a browser, and includes MIDI configuration, a DX7 voice library, favorites, performances and backups. Browser simulation does not reproduce every hardware or USB-audio behavior.
 
+**Português:** consulte o [manual do usuário](MANUAL_DO_USUARIO.md) para controles, navegação, efeitos, biblioteca e backups.
+
 The current source is **1.6.15**. This repository publishes source code; a current firmware package and a validated first-install procedure are not supplied here. See [the project review](DOCs/open-source-review.md) for provenance and testing limitations. Some older development checkouts contain an inherited **0.1.14** package; it is not this version.
 
 ## Provenance and license
