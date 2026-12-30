@@ -28,6 +28,10 @@ Open `http://localhost:8737/`. Zig's global/local caches are written under `buil
 
 For the ready-built workspace simulator, double-click `documentos_de_implementacao\Iniciar simulador.cmd`. It serves the current HTML/CSS/JS from source, uses the local `build/sim-site/lgs.wasm`, chooses a free local port starting at 8738, and opens the browser. Keep the terminal window open; press Ctrl+C there to stop the server. If the WASM file is missing, build it with the PowerShell command above.
 
+### GitHub Pages
+
+The `Simulator Pages` workflow builds and checks the simulator on `develop`, pull requests to `main`, and `main`. Only `main` deploys to GitHub Pages; enable the repository's Pages source as **GitHub Actions** before deploying. It builds the simulator only, not the firmware package or installer. Web MIDI and SysEx require browser support, HTTPS and permission; test device transfers on a supported browser. Browser-local data from the local simulator and the published site are separate. Export backups to move data between them. On the published site, diagnostic samples remain in browser memory until downloaded as JSON; the local development server continues saving batches to the workspace.
+
 ### FM performance workbench
 
 The instrument uses one list of 128 favorites, which store patch references only. A performance holds up to three layers and their settings; the SMK and PC share one bank of 16 presets. Imported DX7 voices occupy up to 48 slots. A multi-position transfer can stop after some positions; read the instrument again before retrying.
