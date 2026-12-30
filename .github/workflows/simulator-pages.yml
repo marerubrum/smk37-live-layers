@@ -20,6 +20,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
           $zig = "$env:RUNNER_TEMP/zig.zip"
           $binaryen = "$env:RUNNER_TEMP/binaryen.tar.gz"
           Invoke-WebRequest 'https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip' -OutFile $zig
