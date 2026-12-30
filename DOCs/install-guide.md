@@ -1,6 +1,6 @@
-# Historical upstream installation guide — not current FM-Live instructions
+# Historical upstream installation guide — not current SMK37 Live Layers instructions
 
-**Do not use this guide to install the current FM-Live package.** It describes an earlier LiveGomezSynth release and installer; its identity ranges, data migration, recovery and controls have not been validated for FM-Live 1.6.14. The current project still needs a version-specific, physically validated installation and recovery guide. See [open-source review](open-source-review.md).
+**Do not use this guide to install the current SMK37 Live Layers package.** It describes an earlier LiveGomezSynth release and installer; its identity ranges, data migration, recovery and controls have not been validated for the current project. The current project still needs a version-specific, physically validated installation and recovery guide. See [open-source review](open-source-review.md).
 
 **Not tested on hardware yet.** Read all of this before you plug anything in. Everything here is reversible only as far as the way back (see "Going back") works on your keyboard.
 

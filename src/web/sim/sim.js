@@ -916,7 +916,7 @@
     catch (e) { sceneStatus.textContent = ` Falha ao salvar: ${e.message}`; }
   });
   $("#sceneExport").addEventListener("click", () => {
-    try { const blob = new Blob([JSON.stringify(sceneSnapshot(), null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "smk-fm-performance.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+    try { const blob = new Blob([JSON.stringify(sceneSnapshot(), null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "smk37-live-layers-performance.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
     catch (e) { sceneStatus.textContent = ` Falha ao exportar: ${e.message}`; }
   });
   let pendingScene = null;

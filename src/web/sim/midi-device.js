@@ -558,7 +558,7 @@
   $("midiDebugExport").addEventListener("click", () => {
     if (!debugSamples.length) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify({ formato: "smk-fm-live-debug-1", amostras: debugSamples }, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a"); a.href = url; a.download = "smk-fm-live-diagnostico.json"; a.click();
+    const a = document.createElement("a"); a.href = url; a.download = "smk37-live-layers-diagnostico.json"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   if ($("cpuTestStart")) {

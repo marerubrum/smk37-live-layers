@@ -1,4 +1,4 @@
-# FM-Live: installation and recovery preparation
+# SMK37 Live Layers: installation and recovery preparation
 
 This document describes what to check before installing. It is **not yet a complete, hardware-validated installation procedure** for a new user or for a keyboard running another firmware. The older [LiveGomezSynth guide](install-guide.md) describes a different release and must not be treated as instructions for the current package.
 
@@ -6,7 +6,7 @@ This document describes what to check before installing. It is **not yet a compl
 
 - The development and reported physical tests concern an M-VAVE SMK-37 Pro. Do not use the Pro package on an Elite, MKE-P37, FM-1 or another model on the assumption that it is interchangeable.
 - Identify the exact firmware currently installed and retain its matching, verified package and its installation and recovery instructions. The current build tools produce an SMK-37 Pro package; the local test server expects the identity `SMK-37 Pro_20000`. This does not prove every installer accepts it or that installation from stock works.
-- `src/release/latest` contains a historical LiveGomezSynth 0.1.14 snapshot. It is not an FM-Live 1.6.14 package. Do not install it as the current version.
+- Some older development checkouts contain a historical LiveGomezSynth 0.1.14 snapshot in `src/release/latest`. It is not a current SMK37 Live Layers package. Do not install it as the current version.
 - Review the version and SHA-256 of the exact package against its trusted source. A matching hash establishes file integrity relative to that source, not device compatibility, authenticity of the source, or successful recovery.
 
 ## Backups and recovery

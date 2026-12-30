@@ -1,4 +1,6 @@
-# LiveGomezSynth - Project Docs
+# SMK37 Live Layers — Project Docs
+
+**Historical documentation:** much of this index and the specifications below describe the predecessor LiveGomezSynth at an earlier stage and may not match the current project. For current behavior, see the [user manual](../MANUAL_DO_USUARIO.md), [project overview](../README.md), and [installation and recovery preparation](install-safety.md). Historical names and decisions below are retained for context and attribution.
 
 Custom firmware for the M-Vave SMK-37 Pro, focused on **live performance** (fast patch recall, 2-layer split, 2 solo
 patches) with a deliberately simple, hard-to-get-lost UX. Synth depth is secondary.

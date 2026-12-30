@@ -168,7 +168,7 @@
   $("#midiProfileExport").addEventListener("click", () => {
     const data = { format: FILE_FORMAT, version: 1, state };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a"); a.href = url; a.download = "smk-fm-live-perfis-midi.json"; a.click();
+    const a = document.createElement("a"); a.href = url; a.download = "smk37-live-layers-perfis-midi.json"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     status.textContent = "Arquivo com os quatro perfis criado.";
   });
