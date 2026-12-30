@@ -14,8 +14,10 @@ class Element {
 const elements = new Map();
 const document = { getElementById(id) { if (!elements.has(id)) elements.set(id, new Element(id)); return elements.get(id); } };
 let savedDebug = [];
+const staticSite = process.env.SMK_TEST_STATIC === "1";
 const context = { console, JSON, Number, String, Array, Uint8Array, Error, Date, setTimeout: (fn, ms) => setTimeout(fn, ms === 1000 || ms === 250 ? 1 : ms), clearTimeout, Promise, document, Option: class { constructor(text, value) { this.text = text; this.value = value; } }, confirm: () => true,
   fetch: async (url, options) => { assert.equal(url, "/diagnostico"); savedDebug.push(JSON.parse(options.body)); if (savedDebug.length === 2) elements.get("midiDebugStop").listeners.click[0](); return { ok: true, json: async () => ({ arquivo: "diagnosticos_smk/test.json" }) }; } };
+if (staticSite) context.location = { hostname: "marerubrum.github.io" };
 context.globalThis = context;
 runInNewContext(readFileSync(new URL("../web/sim/dx7.js", import.meta.url), "utf8"), context);
 runInNewContext(readFileSync(new URL("../web/sim/midi-profile.js", import.meta.url), "utf8"), context);
@@ -55,7 +57,10 @@ const output = {
       if (previous.some((v,i)=>v!==state.personal[i])) state.personalCrc++;
       ack(request.command,body[0]);
     } else if (request.command === protocol.CMD.CAPABILITIES) reply(protocol.CMD.CAPABILITIES_REPLY, [0x46, 0x4d, 0x4c, 1, 1, 4, 130 & 127, 130 >> 7]);
-    else if (request.command === protocol.CMD.DEBUG_READ) reply(protocol.CMD.DEBUG_REPLY, [body[0],1,1,16,0,0,0, 2,2,1, 1,1,1, 1,1,0, 32,31,0, 99,40,0, 44,45,0, 0,0,0, 1,1,1]);
+    else if (request.command === protocol.CMD.DEBUG_READ) {
+      reply(protocol.CMD.DEBUG_REPLY, [body[0],1,1,16,0,0,0, 2,2,1, 1,1,1, 1,1,0, 32,31,0, 99,40,0, 44,45,0, 0,0,0, 1,1,1]);
+      if (staticSite && state.commands.filter((c) => c === protocol.CMD.DEBUG_READ).length === 24) elements.get("midiDebugStop").listeners.click[0]();
+    }
     else if (request.command === protocol.CMD.VOICE_CAPABILITIES) reply(protocol.CMD.VOICE_CAPABILITIES_REPLY, [0x46,0x4d,0x4c,1,1,48,16,0,1,bankInitialized?1:0]);
     else if (request.command === protocol.CMD.VOICE_INSPECT) {
       const v=state.voiceBank[body[1]], revision=v?.revision||0;
@@ -134,10 +139,18 @@ assert.equal(state.personal[0],30,'uninitialized store is not written without ex
 await context.FMLiveMidiDevice.changeFavorite(0,0,0,31,currentFavorites.crc,true);
 assert.equal(state.personal[0],31,'explicit initialization is passed to the firmware');
 await el("midiDebugCapture").emit("click");
-assert.deepEqual(savedDebug.map((batch) => batch.amostras.length), [12, 12], "capture continues across bounded batches");
+assert.deepEqual(savedDebug.map((batch) => batch.amostras.length), staticSite ? [] : [12, 12], "static hosting makes no server writes; local capture uses bounded batches");
 assert.equal(state.commands.filter((c) => c === protocol.CMD.DEBUG_READ).length, 24);
-assert.match(el("midiDeviceStatus").textContent, /24 amostras salvas/);
+assert.match(el("midiDeviceStatus").textContent, staticSite ? /24 amostras no navegador/ : /24 amostras salvas/);
 assert.equal(el("midiDebugExport").disabled, false);
+if (staticSite) {
+  let exported;
+  context.Blob = Blob;
+  context.URL = { createObjectURL(blob) { exported = blob; return "blob:test"; }, revokeObjectURL() {} };
+  document.createElement = () => ({ click() {} });
+  await el("midiDebugExport").emit("click");
+  assert.equal(JSON.parse(await exported.text()).amostras.length, 24, "download contains all batches");
+}
 const canonical = (data) => Array.from(context.DX7File.normalizePacked(data));
 const imported = { name:"Test DX7", packed:true, data:canonical(Array.from({length:128},(_,i)=>i&127)) };
 const sent = await context.FMLiveMidiDevice.sendLibraryVoice(imported, 3, (message)=>{el("midiDeviceStatus").textContent=message;});

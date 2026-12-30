@@ -514,10 +514,18 @@
     debugSamples = [];
     $("midiDebugExport").disabled = true;
     const result = $("midiDebugResult");
+    const host = globalThis.location?.hostname;
+    const localServer = !host || host === "localhost" || host === "127.0.0.1" || host === "[::1]";
     let pending = [], savedCount = 0, saveFailed = false;
     debugCaptureActive = true; updateActionButtons();
     async function saveBatch() {
       if (!pending.length) return;
+      if (!localServer) {
+        debugSamples.push(...pending); pending = [];
+        $("midiDebugExport").disabled = false;
+        setStatus(`${debugSamples.length} amostras coletadas no navegador. Baixe o relatório JSON antes de fechar a página.`);
+        return;
+      }
       debugSamples = pending; pending = []; $("midiDebugExport").disabled = false;
       const report = { formato: "smk-fm-live-debug-1", amostras: debugSamples };
       try {
@@ -542,7 +550,9 @@
       debugCaptureActive = false; updateActionButtons();
       if (pending.length) await saveBatch();
     }
-    if (!saveFailed) setStatus(`Diagnóstico encerrado. ${savedCount} amostras salvas no workspace.`);
+    if (!saveFailed) setStatus(localServer
+      ? `Diagnóstico encerrado. ${savedCount} amostras salvas no workspace.`
+      : `Diagnóstico encerrado. ${debugSamples.length} amostras no navegador; baixe o relatório JSON.`);
   }));
   $("midiDebugStop").addEventListener("click", () => { debugCaptureActive = false; updateActionButtons(); });
   $("midiDebugExport").addEventListener("click", () => {

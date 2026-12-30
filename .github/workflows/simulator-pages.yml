@@ -1,0 +1,62 @@
+name: Simulator Pages
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified simulator toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $zig = "$env:RUNNER_TEMP/zig.zip"
+          $binaryen = "$env:RUNNER_TEMP/binaryen.tar.gz"
+          Invoke-WebRequest 'https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip' -OutFile $zig
+          Invoke-WebRequest 'https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-windows.tar.gz' -OutFile $binaryen
+          if ((Get-FileHash $zig).Hash -ne 'B03F477A1943673E02ACA0F570E8030DFFD536CE1F45CBC4D3326EC31159562E') { throw 'Zig checksum mismatch' }
+          if ((Get-FileHash $binaryen).Hash -ne '17A2CBEAC6B5693C5FBAFAB3838D3C65FD9C1EB38B05F5BAEC6C657E8C84995B') { throw 'Binaryen checksum mismatch' }
+          tar -xf $zig -C $env:RUNNER_TEMP
+          tar -xf $binaryen -C $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw 'Could not extract toolchain' }
+      - name: Build simulator and test MIDI interface
+        shell: pwsh
+        working-directory: src
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./web/sim/build.ps1 -ZigPath "$env:RUNNER_TEMP/zig-x86_64-windows-0.17.1/zig.exe" -WasmOptPath "$env:RUNNER_TEMP/binaryen-version_133/bin/wasm-opt.exe" -Voices 16 -DebugVoicePool
+          node tests/midi_device_ui_test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Local MIDI UI test failed' }
+          $env:SMK_TEST_STATIC = '1'
+          node tests/midi_device_ui_test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Static MIDI UI test failed' }
+          @{ version = (Get-Content -Raw VERSION).Trim(); built = 'GitHub Pages'; file = '' } | ConvertTo-Json -Compress | Set-Content -Encoding utf8 build/sim-site/version.json
+      - name: Upload simulator
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: src/build/sim-site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
