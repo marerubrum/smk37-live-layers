@@ -286,21 +286,29 @@ static void db_defaults(void)
     db.theme = LGS_ID_GEN << 8;                  /* zero boot bit means MIDI MODE */
     for (i = 0; i < LGS_MIDI_PROFILE_COUNT; i++) lgs_midi_profile_default(&db.midi_profiles[i]);
     for (i = 0; i < sizeof FAV_FACTORY; i++) db.fav[i] = (uint16_t)pid_of(FAV_FACTORY[i]);
-    /* Scene 1: two FM6 pianos layered with a soft FM6 strings pad. */
+    /* Scene 1: FM6 Piano 1 doubled an octave higher, slightly detuned. */
     line_set_id(&db.perf[0].line[0], 30, 1, 7);
-    line_set_id(&db.perf[0].line[1], 31, 1, 7);
+    line_set_id(&db.perf[0].line[1], 30, 1, 7);
     line_set_id(&db.perf[0].line[2], 105, 1, 7);
-    memset(db.perf[0].line[2].s.snd, 0, sizeof db.perf[0].line[2].s.snd); /* the pad stays dry unless its own sends are set */
-    db.perf[0].line[2].enabled = 0u;             /* pad starts muted; HOME toggles it on */
-    /* Scene 2: two keys layers with a pad across the keyboard */
-    line_set_id(&db.perf[1].line[0], 53, 1, 7);
-    line_set_id(&db.perf[1].line[1], 30, 1, 7);
-    line_set_id(&db.perf[1].line[2], 110, 1, 7);
+    line_oct_set(&db.perf[0].line[1], 1);
+    db.perf[0].line[1].cents = 10;
+    memset(db.perf[0].line[2].s.snd, 0, sizeof db.perf[0].line[2].s.snd);
+    db.perf[0].line[2].enabled = 0u;
+    /* Scene 2: the original two pianos and muted strings pad. */
+    line_set_id(&db.perf[1].line[0], 30, 1, 7);
+    line_set_id(&db.perf[1].line[1], 31, 1, 7);
+    line_set_id(&db.perf[1].line[2], 105, 1, 7);
     memset(db.perf[1].line[2].s.snd, 0, sizeof db.perf[1].line[2].s.snd);
     db.perf[1].line[2].enabled = 0u;
-    /* Scene 3: bass and upper keys; pad remains empty */
-    line_set_id(&db.perf[2].line[0], 31, 1, 7);
-    line_set_id(&db.perf[2].line[1], 53, 1, 7);
+    /* Scene 3: two keys layers with a pad across the keyboard. */
+    line_set_id(&db.perf[2].line[0], 53, 1, 7);
+    line_set_id(&db.perf[2].line[1], 30, 1, 7);
+    line_set_id(&db.perf[2].line[2], 110, 1, 7);
+    memset(db.perf[2].line[2].s.snd, 0, sizeof db.perf[2].line[2].s.snd);
+    db.perf[2].line[2].enabled = 0u;
+    /* Scene 4: bass and upper keys; pad remains empty. */
+    line_set_id(&db.perf[3].line[0], 31, 1, 7);
+    line_set_id(&db.perf[3].line[1], 53, 1, 7);
     for (i = 0; i < LGS_NPERF; i++) preset_extra_defaults(&db.preset_extra[i], &db.perf[i]);
     db_dirty = 1;
 }
