@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const bytes=readFileSync(new URL('../build/sim-site/lgs.wasm',import.meta.url));
+const e=(await WebAssembly.instantiate(bytes,{})).instance.exports;
+assert.equal(e.sim_init(44100),0);
+const run=ms=>{for(let i=0;i<ms;i+=2)e.sim_render(88);};
+const tap=b=>{e.sim_button(b,1);run(40);e.sim_button(b,0);run(40);};
+const row=n=>{const p=e.sim_row(n),m=new Uint8Array(e.memory.buffer);let s='';for(let i=0;i<40&&m[p+i];i++)s+=String.fromCharCode(m[p+i]);return s;};
+run(800); e.sim_master(512);e.sim_return_set(16000,0);run(350);
+assert.equal(e.sim_midi_diag_active(),0);
+tap(17);run(600);assert.equal(e.sim_midi_diag_active(),1);
+assert.match(row(0),/DIAG AUDIO MIDI/); assert.match(row(1),/USB ENTRADA/);
+assert.match(row(2),/P -6  RMS -9/);
+assert.match(row(6),/P -12  RMS -1[56]/);
+assert.ok(e.sim_leds_buttons() & (1 << 17));
+e.sim_return_set(0,0);run(600);
+assert.match(row(2),/P --  RMS --/,'silence is not represented as a false finite dB value');
+assert.match(row(7),/MAX USB -6/,'maximum is held after the signal ends');
+e.sim_return_set(16000,0);run(400);
+e.sim_key(16,1);run(100);e.sim_key(16,0);run(100);
+assert.match(row(0),/DIAG AUDIO MIDI/,'playing keys keeps diagnostic open');
+tap(17);run(100);assert.equal(e.sim_midi_diag_active(),0);assert.match(row(0),/MIDI CONTROLLER/);
+tap(17);run(300);tap(10);run(80);
+assert.equal(e.sim_midi_diag_active(),0,'GLOBE stops measurement');
+assert.match(row(0),/MIDI GLOBAL/);
+console.log('MIDI diagnostic: SEQ REC, level readings, key interaction and closure OK');

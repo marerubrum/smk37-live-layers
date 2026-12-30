@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const {instance}=await WebAssembly.instantiate(readFileSync(new URL('../build/sim-site/lgs.wasm',import.meta.url)),{}),e=instance.exports;
+assert.equal(e.sim_init(44100),0); for(let i=0;i<200;i++)e.sim_render(88);
+const drain=()=>{let a=[],v;while((v=e.sim_output_next()))a.push([v&255,v>>>8&255,v>>>16&255]);return a;};
+assert.equal(e.sim_midi_map(2,15,7,8,9,10),1);
+assert.equal(e.sim_midi_map(16,15,7,8,9,10),0); assert.equal(e.sim_midi_map(2,15,7,8,9,128),0);
+assert.equal(e.sim_midi_map(2,15,7,8,9,64),0); assert.equal(e.sim_midi_map(2,15,7,8,9,120),0);
+e.sim_mode(1); e.sim_key(12,1); e.sim_pad(0,100); e.sim_pedal(1000); e.sim_fader(3,99);
+assert.deepEqual(drain(),[[0x92,60,100],[0x9f,36,100],[0xb2,64,127],[0xb2,10,99]]);
+assert.equal(e.sim_midi_map(0,9,20,21,22,23),0,'map cannot change while MIDI mode is active');
+e.sim_mode(0); assert.deepEqual(drain(),[[0x82,60,0],[0x8f,36,0],[0xb2,64,0]]);
+assert.equal(e.sim_midi_map(4,4,20,21,22,23),1); e.sim_mode(1); e.sim_transport(0);e.sim_transport(1);
+assert.deepEqual(drain(),[[0xb4,64,0],[0xb4,123,0],[0xb4,120,0]],'one recovery set for shared channel');
+e.sim_key(0,1); e.sim_pad(12,100); assert.deepEqual(drain(),[[0x94,48,100]],'shared key and pad keep one note ownership');
+e.sim_key(0,0); assert.deepEqual(drain(),[],'releasing one owner keeps the shared note');
+e.sim_pad(12,0); assert.deepEqual(drain(),[[0x84,48,0]],'last owner releases the note');
+e.sim_pad(12,100); e.sim_key(0,1); assert.deepEqual(drain(),[[0x94,48,100]]);
+e.sim_pad(12,0); assert.deepEqual(drain(),[]); e.sim_key(0,0); assert.deepEqual(drain(),[[0x84,48,0]]);
+console.log('MIDI map: channels, fader CCs, safe switching and recovery OK');

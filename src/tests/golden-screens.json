@@ -1,0 +1,12 @@
+{
+ "1-patch": "2361534f",
+ "1b-patch-fader": "b42c2a78",
+ "2-perform": "b781935e",
+ "2b-perform-solo": "61cb46b7",
+ "3-edit-p1": "8b8ec8c",
+ "3b-edit-p2": "d110b980",
+ "4-popup": "b6c6e0c1",
+ "5-save-dialog": "57f88cb0",
+ "6-exit": "235fca75",
+ "7-fav-save": "d61f823e"
+}

@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const {instance} = await WebAssembly.instantiate(readFileSync(new URL('../build/sim-site/lgs.wasm', import.meta.url)), {});
+const e = instance.exports;
+const run = ms => { for(let i=0;i<ms;i+=2)e.sim_render(88); };
+const button = b => {e.sim_button(b,1);run(30);e.sim_button(b,0);run(30);};
+const pad = p => {e.sim_pad(p,100);run(30);e.sim_pad(p,0);run(30);};
+const enc = (k,n) => {e.sim_enc(k,n);run(40);};
+assert.equal(e.sim_init(44100),0); e.sim_fm_layers_begin(); run(100);
+for(let p=0;p<3;p++) { e.sim_fm_layer(p,30+p,1,80,0,0,0); e.sim_fm_sends(p,40+p,30+p,20+p); }
+run(100); button(14); enc(5,-1); assert.equal(e.sim_fx_debug(0)&1,1,'K6 disables chorus');
+const sends=[0,1,2].map(p=>e.sim_line(p,10)), rate=e.sim_param(52);
+e.sim_panel_encode_current(); const record=new Uint8Array(e.memory.buffer,e.sim_panel_buffer_ptr(),89);
+assert.equal(record[21]&1,1,'preset contains chorus OFF');
+enc(5,1); assert.equal(e.sim_fx_debug(0)&1,0,'K6 enables chorus');
+assert.deepEqual([0,1,2].map(p=>e.sim_line(p,10)),sends,'toggle preserves sends');
+assert.equal(e.sim_panel_decode_current(),1); assert.equal(e.sim_fx_debug(0)&1,1,'restore preserves OFF');
+if(e.sim_ui(21)!==5) button(14); assert.equal(e.sim_ui(21),5,'global screen is open for reset'); const before=[0,1,2].map(p=>e.sim_line(p,10));
+e.sim_button(16,1); run(800); e.sim_button(16,0); run(50);
+assert.deepEqual([0,1,2].map(p=>e.sim_line(p,10)),before,'short hold does not reset');
+e.sim_button(16,1); run(1100); e.sim_button(16,0); run(50);
+assert.deepEqual([0,1,2].map(p=>e.sim_line(p,10)),[0,0,0],'global reset clears chorus sends');
+assert.equal(e.sim_param(52),rate,'global reset preserves parameters');
+run(600); assert.equal(e.sim_fx_debug(5),0,'disabled chorus has zero output gate');
+pad(14); enc(4,-30); run(50); assert.ok(e.sim_line(2,8)<127);
+e.sim_button(16,1); run(1100); e.sim_button(16,0); run(50);
+assert.deepEqual([10,11,12,13].map(i=>e.sim_line(2,i)),[0,0,0,0],'individual reset clears all PAD sends');
+assert.equal(e.sim_line(2,8),127,'PAD reset opens cutoff');
+assert.ok(e.sim_line(1,11)>0,'individual reset leaves other layers');
+console.log('FX switches, timed resets, preset codec and isolated layers OK');

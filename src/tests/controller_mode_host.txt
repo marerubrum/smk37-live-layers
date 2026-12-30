@@ -1,0 +1,28 @@
+1 vel 88
+800 keys 1
+900 keys 0
+1000 pad 2 100
+1100 pad 2 0
+1200 fader 0 96
+1300 wheel 0 1023
+1350 wheel 0 1023
+1400 wheel 1 485
+1450 wheel 1 485
+1500 enc 0 2
+1520 pedal 900
+1540 pedal 0
+1600 midi 0x90 60 100
+1700 midi 0x80 60 0
+1800 xkey 0 90
+1810 xkey 0 0
+1820 xkey 36 92
+1830 xkey 36 0
+1840 btn 5
+1850 xkey 0 90
+1860 xkey 0 0
+1900 shot
+2400 btndown 13
+3110 btnup 13
+3200 keys 1
+3300 keys 0
+3500 end

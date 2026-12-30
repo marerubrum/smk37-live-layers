@@ -1,0 +1,10 @@
+1 vel 88
+100 btndown 13
+810 btnup 13
+1000 voice 0 0
+1200 keys 1
+1550 keys 0
+2000 voice 0 1
+2200 keys 1
+2550 keys 0
+3000 end

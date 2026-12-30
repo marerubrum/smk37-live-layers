@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const wasm=readFileSync(new URL('../build/sim-site/lgs.wasm',import.meta.url));
+const boot=async()=> (await WebAssembly.instantiate(wasm,{})).instance.exports;
+const e=await boot();
+const run=(x,ms)=>{for(let i=0;i<ms;i+=2)x.sim_render(88);};
+const button=(x,b)=>{x.sim_button(b,1);run(x,30);x.sim_button(b,0);run(x,30);};
+const pad=(x,p)=>{x.sim_pad(p,100);run(x,30);x.sim_pad(p,0);run(x,30);};
+const enc=(x,k,v)=>{x.sim_enc(k,v);run(x,60);};
+assert.equal(e.sim_init(44100),0);e.sim_fm_layers_begin();run(e,200);
+button(e,14);pad(e,15);enc(e,3,37);assert.equal(e.sim_ui(14),157);
+pad(e,15);pad(e,15);enc(e,0,2);enc(e,1,10);enc(e,2,-5);enc(e,5,-1);
+const expected=[0,1,2].map(i=>e.sim_drive_debug(i));assert.deepEqual(expected,[2,80,80]);
+assert.ok(e.sim_fx_debug(0)&8);
+button(e,14);button(e,11);button(e,9);assert.equal(e.sim_ui(1),0,'panel saves preset');
+assert.equal(e.sim_panel_encode_slot(0),1);
+const record=new Uint8Array(e.memory.buffer,e.sim_panel_buffer_ptr(),89).slice();
+assert.equal(record[0],3);assert.equal(record[42],157);assert.equal(record[63],80);
+button(e,14);pad(e,15);enc(e,3,-20);pad(e,15);pad(e,15);enc(e,0,-2);enc(e,1,-10);enc(e,2,5);enc(e,5,1);button(e,14);
+pad(e,0);assert.equal(e.sim_ui(14),157,'recall restores global BPM');
+assert.deepEqual([0,1,2].map(i=>e.sim_drive_debug(i)),expected,'recall restores drive');assert.ok(e.sim_fx_debug(0)&8);
+const db=new Uint8Array(e.memory.buffer,e.sim_db_export(),e.sim_db_size()).slice();
+const reload=await boot();new Uint8Array(reload.memory.buffer,reload.sim_stage(),db.length).set(db);reload.sim_stage_set(db.length);assert.equal(reload.sim_init(44100),0);
+reload.sim_fm_layers_begin();run(reload,200);pad(reload,0);
+assert.equal(reload.sim_ui(14),157,'BPM survives restart');assert.deepEqual([0,1,2].map(i=>reload.sim_drive_debug(i)),expected,'drive survives restart');assert.ok(reload.sim_fx_debug(0)&8,'ON/OFF survives restart');
+console.log('Preset: panel save, recall and restart preserve BPM, drive and switch');

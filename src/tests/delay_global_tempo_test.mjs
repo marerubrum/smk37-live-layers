@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const {instance} = await WebAssembly.instantiate(readFileSync(new URL('../build/sim-site/lgs.wasm',import.meta.url)), {});
+const e=instance.exports;
+const run=ms=>{for(let t=0;t<ms;t+=2)e.sim_render(88);};
+const button=b=>{e.sim_button(b,1);run(30);e.sim_button(b,0);run(30);};
+const pad=p=>{e.sim_pad(p,100);run(30);e.sim_pad(p,0);run(30);};
+const enc=(k,v)=>{e.sim_enc(k,v);run(70);};
+const row=n=>{const m=new Uint8Array(e.memory.buffer),p=e.sim_row(n);let q=p;while(m[q])q++;return new TextDecoder().decode(m.slice(p,q));};
+const bar=()=>{const m=new Uint8Array(e.memory.buffer),p=e.sim_bar();let q=p;while(m[q])q++;return new TextDecoder().decode(m.slice(p,q));};
+assert.equal(e.sim_init(44100),0);e.sim_fm_layers_begin();run(300);
+button(14);pad(15);assert.match(row(0),/DELAY/);
+const bpm=e.sim_ui(14), quarter=e.sim_tempo_debug(0), delay=e.sim_delay_samples(), division=e.sim_param(55);
+assert.match(row(6),/K4 BPM/,'delay screen exposes global BPM');
+enc(3,20);
+assert.equal(e.sim_ui(14),bpm+20,'K4 changes global BPM');
+assert.match(bar(),new RegExp(`^BPM [#-]{10} ${bpm+20}$`),'temporary feedback displays the actual BPM');
+assert.ok(e.sim_tempo_debug(0)<quarter,'shared beat gets faster');
+assert.ok(e.sim_delay_samples()<delay,'delay follows the shared beat');
+assert.equal(e.sim_param(55),division,'BPM does not change delay division');
+const newBpm=e.sim_ui(14), quarter2=e.sim_tempo_debug(0), delay2=e.sim_delay_samples();
+enc(0,-1);
+assert.equal(e.sim_ui(14),newBpm,'division does not change global BPM');
+assert.notEqual(e.sim_param(55),division,'K1 changes division');
+assert.notEqual(e.sim_delay_samples(),delay2,'division changes delay time');
+for(let i=0;i<110;i++){e.sim_midi(0xF8,0,0);run(30);}
+e.sim_midi(0xFA,0,0);run(50);e.sim_midi(0xFB,0,0);run(50);
+assert.equal(e.sim_ui(14),newBpm,'external clock leaves BPM untouched');
+assert.equal(e.sim_tempo_debug(0),quarter2,'external clock cannot change shared timing');
+assert.equal(e.sim_tempo_debug(1),0,'external clock is not used in synth');
+e.sim_midi(0x90,60,100);run(100);assert.ok(e.sim_voices()>0,'external MIDI notes still play');
+e.sim_midi(0x80,60,0);run(100);
+enc(3,-999);assert.equal(e.sim_ui(14),40);assert.match(bar(),/^BPM ---------- 40$/,'minimum BPM is displayed');
+enc(3,999);assert.equal(e.sim_ui(14),240);assert.match(bar(),/^BPM ########## 240$/,'maximum BPM is displayed');
+console.log('Delay: global BPM, rhythmic division, external clock isolation and MIDI notes OK');

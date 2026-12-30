@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+const { parse } = createRequire(import.meta.url)("../web/sim/dx7.js");
+const { instance } = await WebAssembly.instantiate(readFileSync(new URL("../build/sim-site/lgs.wasm", import.meta.url)), {});
+const e = instance.exports; assert.equal(e.sim_init(44100), 0);
+const run = (ms) => { for (let i = 0; i < ms; i += 2) e.sim_render(88); };
+run(300); e.sim_fm_layers_begin(); run(1000);
+const mem = () => new Uint8Array(e.memory.buffer);
+const current = (p) => Array.from(mem().slice(e.sim_dx7_current(p), e.sim_dx7_current(p) + 155));
+const wrap = (format, data) => Uint8Array.from([0xf0,0x43,0,format,...(format ? [0x20,0] : [1,0x1b]), ...data, (128 - (data.reduce((a,b) => a+b,0) & 127)) & 127,0xf7]);
+const single = current(0); "TEST VOICE".split("").forEach((v,i) => single[145+i] = v.charCodeAt(0));
+const one = wrap(0,single), parsed = parse(one);
+assert.equal(parsed.length,1); assert.equal(parsed[0].name,"TEST VOICE");
+const before = current(1);
+mem().set(parsed[0].data,e.sim_dx7_stage()); assert.equal(e.sim_dx7_import(0,0),1); run(100);
+assert.equal(String.fromCharCode(...current(0).slice(145,155)),"TEST VOICE");
+assert.deepEqual(current(1),before,"import leaves the other layer unchanged");
+e.sim_key(12,1); let peak=0;
+for(let i=0;i<100;i++){e.sim_render(88);for(const x of new Float32Array(e.memory.buffer,e.sim_out_l(),88))peak=Math.max(peak,Math.abs(x));}
+assert.ok(e.sim_voices() > 0 && peak > 0.001,"imported voice produces audio"); e.sim_key(12,0); run(100);
+const packed = Array.from(mem().slice(e.sim_dx7_factory(),e.sim_dx7_factory()+128));
+const bank = wrap(9,Array.from({length:32},() => packed).flat());
+const many = parse(bank); assert.equal(many.length,32); assert.equal(many[0].packed,true);
+mem().set(many[31].data,e.sim_dx7_stage()); assert.equal(e.sim_dx7_import(1,1),1); run(100);
+assert.equal(String.fromCharCode(...current(1).slice(145,155)),many[31].name.padEnd(10," "));
+assert.equal(e.sim_fm_layer(2,105,1,80,0,0,0),1); run(200);
+mem().set(parsed[0].data,e.sim_dx7_stage()); assert.equal(e.sim_dx7_import(2,0),1); run(150);
+assert.equal(String.fromCharCode(...current(2).slice(145,155)),"TEST VOICE",'pad accepts a DX7 voice independently');
+const bad = one.slice(); bad[bad.length-2] ^= 1; assert.throws(() => parse(bad),/checksum/);
+assert.throws(() => parse(one.slice(0,-1))); assert.throws(() => parse(new Uint8Array([0xf0,0x41,0xf7])));
+console.log("DX7: single and 32-voice bank, checksum, independent imports OK");

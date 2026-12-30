@@ -1,0 +1,28 @@
+1 vel 88
+100 btndown 13
+810 btnup 13
+1100 keys 1
+1400 keys 0
+1800 btn 3
+1900 btn 12
+2000 btn 3
+2100 btn 12
+2200 btn 12
+2300 btn 2
+2400 btn 2
+2500 btn 12
+5000 keys 1
+5300 keys 0
+5700 btn 3
+5800 btn 3
+5900 btn 12
+6000 fader 3 127
+6100 keys 1
+6400 keys 0
+6500 fader 3 0
+6600 keys 1
+6900 keys 0
+7000 fader 3 127
+7100 keys 1
+7400 keys 0
+8000 end
