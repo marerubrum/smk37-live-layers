@@ -524,6 +524,9 @@ EXPORT int32_t sim_catalog(uint32_t i)
         case 5: return (int32_t)catalog_count(); default: return -1; }
 }
 EXPORT int sim_catalog_seed_dx7(uint32_t slot) { return lgs_user_bank_host_set_voice(slot, sim_dx7_input); }
+EXPORT uint32_t sim_user_bank_reads(void) { return lgs_user_bank_host_reads; }
+EXPORT const char *sim_performance_name(uint32_t p) { return p < 3u ? performance_name(p) : ""; }
+EXPORT void sim_performance_patch(uint32_t p, uint32_t id) { if (p < 3u) cur.line[p].s.patch = (uint16_t)id; }
 EXPORT int32_t sim_perf(uint32_t i, uint32_t l) { return i < LGS_NPERF && l < LGS_NLINE ? db.perf[i].line[l].s.patch : -1; }
 EXPORT const char *sim_row(uint32_t r) { return r < ROWS ? row_t[r] : ""; }
 EXPORT const char *sim_msg(void) { return msg; }

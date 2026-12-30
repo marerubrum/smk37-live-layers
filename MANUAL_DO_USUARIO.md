@@ -1,6 +1,6 @@
 # SMK37 Live Layers — manual do usuário
 
-Este manual descreve o firmware **1.6.15** e o simulador correspondente. O projeto é independente e desenvolvido para o **M-VAVE SMK-37 Pro**. Não presuma que o pacote funcione no Elite, no MKE-P37 ou em outro instrumento.
+Este manual descreve o firmware **1.7.0** e o simulador correspondente. O projeto é independente e desenvolvido para o **M-VAVE SMK-37 Pro**. Não presuma que o pacote funcione no Elite, no MKE-P37 ou em outro instrumento.
 
 Para orientações antes de instalar, leia [instalação e recuperação](DOCs/install-safety.md). O procedimento completo de primeira instalação a partir do firmware original ainda não foi validado para esta versão. Preserve um backup completo do instrumento, incluindo a calibração, além dos backups de dados feitos no simulador.
 
@@ -137,6 +137,8 @@ A oitava relativa acompanha a geral. Por exemplo, se EP2 estiver uma oitava acim
 3. Pressione **CHORD** para confirmar a substituição ou **BT** para cancelar.
 
 O preset guarda as configurações de camada, volumes, envios e estados dos efeitos, parâmetros gerais dos efeitos e BPM. As páginas de síntese usam quatro controles de timbre guardados por camada: ajustes que não correspondam a esses controles **não devem ser presumidos como salvos**. Favoritos guardam somente a referência ao timbre. Salve a performance antes de fazer backup dos presets.
+
+Nos padrões de fábrica da versão 1.6.17, o preset 1 usa FM6 Piano 1 nas duas primeiras camadas, com EP2 uma oitava acima e FINE em +10; o PAD de cordas começa desligado. Os três presets de fábrica anteriores ocupam as posições 2 a 4. Os padrões são carregados quando não há um banco salvo válido; não substituem automaticamente um banco salvo que seja carregado. Faça backup dos seus presets antes de trocar o firmware: a preservação durante a atualização não é garantida.
 
 ## Efeitos
 

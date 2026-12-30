@@ -1,5 +1,9 @@
 # 08 - Test Plan
 
+## Current milestone — 1.7.0
+
+The owner reported successful physical use of the experimental synth-pad protection and DX7 display-name cache. The DX7 latency comparison reached ten active voices without recorded audio overruns; it did not directly measure key latency or establish long-duration stability. Targeted simulator tests cover pad rebound, DX7 cache invalidation, factory presets, catalog navigation, layer controls, storage and preset codec. The final 1.7.0 package still requires physical validation. An older performance voice-allocation test still depends on removed key-range behavior; the catalog golden baseline mentioned below also remains unresolved.
+
 ## Current firmware checks — 1.6.14
 
 The experimental encoder build passed synthetic slow/fast quadrature, bounce, reversal and invalid-transition tests. The owner reported satisfactory physical encoder response, stable values and normal audio load; the pad-only experiment was also approved in physical use. The final regular package requires its own device validation and long-duration testing.

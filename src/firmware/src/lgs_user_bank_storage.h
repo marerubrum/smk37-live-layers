@@ -7,6 +7,8 @@
 #ifndef LGS_PRESET_VOICE_MASK
 #define LGS_PRESET_VOICE_MASK(slot) 0u
 #endif
+/* Invalidates cached display names after a successful bank update. */
+static uint32_t lgs_user_bank_generation;
 
 #if defined(OBV_USER_BANK_TEST) || (BOARD_SMK37 && !defined(OBV_HOST) && !defined(OBV_WASM))
 #include "lgs_compact_view.h"
@@ -162,6 +164,7 @@ static int lgs_user_bank_store_voice_at(const uint8_t packed[128], uint32_t slot
         lgs_user_bank_view.buf = lgs_user_bank_scratch; lgs_user_bank_view.capacity = sizeof lgs_user_bank_scratch;
     }
     lgs_user_bank_valid = 1u;
+    lgs_user_bank_generation++;
     return (int)slot;
 }
 /* Preserve the legacy first-free import behavior for incoming standard DX7 SysEx. */
@@ -179,6 +182,7 @@ static int lgs_user_bank_store_voice(const uint8_t packed[128])
 
 #elif defined(OBV_HOST)
 static lgs_library_voice_t lgs_user_bank_host_voice[LGS_COMPACT_VOICES];
+static uint32_t lgs_user_bank_host_reads;
 static int lgs_user_bank_host_set_voice(uint32_t slot, const uint8_t packed[128])
 {
     if (slot >= LGS_COMPACT_VOICES || !packed) return 0;
@@ -186,11 +190,13 @@ static int lgs_user_bank_host_set_voice(uint32_t slot, const uint8_t packed[128]
     memcpy(lgs_user_bank_host_voice[slot].packed, packed, 128u);
     lgs_user_bank_host_voice[slot].revision = 1u;
     lgs_user_bank_host_voice[slot].used = 1u;
+    lgs_user_bank_generation++;
     return 1;
 }
 static int lgs_user_bank_init(void) { return 1; }
 static int lgs_user_bank_voice(uint32_t slot, lgs_library_voice_t *out)
 {
+    lgs_user_bank_host_reads++;
     if (slot >= LGS_COMPACT_VOICES || !out) return -1;
     if (!lgs_user_bank_host_voice[slot].used) return 0;
     *out = lgs_user_bank_host_voice[slot]; return 1;

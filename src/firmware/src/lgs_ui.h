@@ -285,6 +285,30 @@ static const char *pname(uint32_t id)
     for (uint32_t i = 10u; i && user_name[i - 1u] == ' '; i--) user_name[i - 1u] = 0;
     return user_name[0] ? user_name : "DX7 User";
 }
+
+/* Keep the names visible in PERFORMANCE in RAM: reading a user voice by name
+ * validates an entire flash-bank chunk and must not repeat on meter redraws. */
+static const char *performance_name(uint32_t layer)
+{
+    static struct { uint32_t id, generation; uint8_t valid; char name[11]; } cache[LGS_NLINE];
+    uint32_t id = cur.line[layer].s.patch, slot;
+    if (!id) return "---";
+    if (!lgs_user_patch_slot(id, &slot)) return pname(id);
+    if (!cache[layer].valid || cache[layer].id != id || cache[layer].generation != lgs_user_bank_generation) {
+        lgs_library_voice_t voice;
+        if (lgs_user_bank_voice(slot, &voice) != 1) { cache[layer].valid = 0u; return "DX7 User"; }
+        for (uint32_t i = 0; i < 10u; i++) {
+            uint8_t c = voice.packed[118u + i];
+            cache[layer].name[i] = c >= 32u && c <= 126u ? (char)c : ' ';
+        }
+        cache[layer].name[10] = 0;
+        for (uint32_t i = 10u; i && cache[layer].name[i - 1u] == ' '; i--) cache[layer].name[i - 1u] = 0;
+        if (!cache[layer].name[0]) memcpy(cache[layer].name, "DX7 User", 9u);
+        cache[layer].id = id; cache[layer].generation = lgs_user_bank_generation;
+        cache[layer].valid = 1u;
+    }
+    return cache[layer].name;
+}
 static const char *pshow(const lgs_patch_t *p)    /* the name without its engine prefix ("SYN ", "SP ", ...); a name that has none is shown whole */
 {
     static const char *const PFX[] = {"SYN ", "FM2 ", "FM6 ", "ORG ", "SP ", "VOC ", "DRM ", "PLY ", "SVF ", "LAD ", "SFX "};
@@ -949,9 +973,9 @@ static void performance_fx_reset(void)
     say("NIVEIS REDEFINIDOS", COL_ACC, 1500u); ui_dirty = 1u;
 }
 
-static uint32_t nav_fx_release_at[4];
-static uint8_t nav_fx_released, nav_fx_seen;
-#define NAV_FX_RELEASE_MS 35u
+static uint32_t nav_pad_release_at[16];
+static uint16_t nav_pad_released, nav_pad_seen;
+#define NAV_PAD_RELEASE_MS 35u
 
 static void knobs_poll(void)
 {
@@ -1131,10 +1155,20 @@ static void global_mute_toggle(void)
 static void pad_press(uint32_t p)
 {
     if (smk_controller_active && lgs_midi_bridge_ready) {
+        nav_pad_seen &= (uint16_t)~(1u << p);
         lgs_ctl_pad(&lgs_midi_bridge.controller, p, pad_vel);
         midi_show_control(MIDI_VIEW_PAD, p, 0u);
         return;
     }
+    /* Command pads accept the first touch immediately; a rebound from the
+     * same pad is ignored. Drum hits and MIDI pads retain their own handling. */
+    if (!(mode == M_PATCH && drum_pads && ov == OV_NONE)) {
+        uint32_t bit = 1u << p;
+        if ((nav_pad_seen & bit) && (!(nav_pad_released & bit) ||
+            fm1_ms - nav_pad_release_at[p] < NAV_PAD_RELEASE_MS)) return;
+        nav_pad_seen |= (uint16_t)bit;
+        nav_pad_released &= (uint16_t)~bit;
+    } else nav_pad_seen &= (uint16_t)~(1u << p);
     if (ov == OV_CHECK && check_latched && p == 15u) {
         lgs_diagnostic_voices = 0u; check_latched = 0u; ov = OV_NONE; ui_dirty = 1u; return;
     }
@@ -1163,14 +1197,7 @@ static void pad_press(uint32_t p)
         else if (!scene_pad_bank) {
             if (p < 11u) layer_toggle(p - 8u);
             else if (p == 11u) global_mute_toggle();
-            else {
-                uint32_t i = p - 12u, bit = 1u << i;
-                if (!(nav_fx_seen & bit) || ((nav_fx_released & bit) && fm1_ms - nav_fx_release_at[i] >= NAV_FX_RELEASE_MS)) {
-                    nav_fx_seen |= (uint8_t)bit;
-                    nav_fx_released &= (uint8_t)~bit;
-                    performance_fx_open((int8_t)i);
-                }
-            }
+            else performance_fx_open((int8_t)(p - 12u));
         } else if (p == 15u) {
             check_latched = 1u; ov = OV_CHECK;
             lgs_diagnostic_voices = 1u;
@@ -1187,10 +1214,9 @@ static void pad_press(uint32_t p)
 
 static void pad_release(uint32_t p)
 {
-    if (!smk_controller_active && p >= 12u && p < 16u) {
-        uint32_t i = p - 12u;
-        nav_fx_release_at[i] = fm1_ms;
-        nav_fx_released |= (uint8_t)(1u << i);
+    if (nav_pad_seen & (1u << p)) {
+        nav_pad_release_at[p] = fm1_ms;
+        nav_pad_released |= (uint16_t)(1u << p);
     }
     if (smk_controller_active && lgs_midi_bridge_ready) {
         lgs_ctl_pad(&lgs_midi_bridge.controller, p, 0);
@@ -1636,7 +1662,7 @@ static void screen_perf(void)
         o[1] = cur.line[i].s.patch && line_meter[i] ? ".:+#"[line_meter[i] - 1u] : ' ';   /* how loud the line sounds */
         o[2] = ' '; o[3] = 0;
         scat(o, i == 0u ? "EP1 " : i == 1u ? "EP2 " : "PAD ");
-        scat(o, cur.line[i].s.patch ? pname(cur.line[i].s.patch) : "---");
+        scat(o, performance_name(i));
         scat(o, cur.line[i].enabled ? "  ON" : " OFF");
         row_c[3u + i * 2u] = cur.line[i].enabled ? COL_WHITE : COL_DIM;
         o = row_t[4u + i * 2u]; o[0] = 0; row_c[4u + i * 2u] = COL_ACC;
@@ -2224,7 +2250,7 @@ static void performance_graph_draw(void)
     for (uint32_t p = 0; p < 3u; p++) {
         const lgline_t *l = &cur.line[p];
         sig[p + 1u] = l->s.patch * 65537u + l->vol * 257u + l->enabled * 31u + (active_line == p);
-        const char *name = l->s.patch ? pname(l->s.patch) : "---";
+        const char *name = performance_name(p);
         for (uint32_t j = 0; name[j]; j++) sig[p + 1u] = sig[p + 1u] * 16777619u ^ (uint8_t)name[j];
     }
     for (uint32_t band = 0; band < 4u; band++) {
@@ -2254,7 +2280,7 @@ static void performance_graph_draw(void)
             }
         } else {
             uint32_t p = band - 1u; const lgline_t *l = &cur.line[p];
-            const char *name = l->s.patch ? pname(l->s.patch) : "---";
+            const char *name = performance_name(p);
             int32_t yy = (int32_t)y;
             cv_rect(4, yy + 6, 40, 22, active_line == p ? RGB(13, 73, 145) : RGB(8, 40, 85));
             cv_text(8, yy + 9, &FONT_S, p == 0u ? "EP1" : p == 1u ? "EP2" : "PAD", COL_WHITE);

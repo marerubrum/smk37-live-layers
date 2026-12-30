@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const wasm = readFileSync(new URL('../build/sim-site/lgs.wasm', import.meta.url));
+const {instance} = await WebAssembly.instantiate(wasm, {});
+const e = instance.exports;
+const run = ms => { for (let t = 0; t < ms; t += 2) e.sim_render(88); };
+assert.equal(e.sim_init(44100), 0);
+const patches = slot => [0, 1, 2].map(layer => e.sim_perf(slot, layer));
+assert.deepEqual([0,1,2,3].map(patches), [[30,30,105],[30,31,105],[53,30,110],[31,53,0]]);
+assert.equal(e.sim_saved_line(0,1,1), 10, 'EP2 fine is +10 cents');
+e.sim_fm_layers_begin(); run(100);
+e.sim_pad(0,100); run(40); e.sim_pad(0,0); run(400);
+assert.equal((e.sim_line(1,4) >> 5) & 7, 1, 'EP2 is one octave above');
+assert.equal(e.sim_line(1,7), 10);
+assert.equal(e.sim_line(2,9), 0, 'strings pad remains off');
+e.sim_key(5,1); run(100);
+const notes = Array.from({length:16}, (_,i) => [e.sim_vpart(i),e.sim_vnote(i)]);
+assert.equal(notes.find(n=>n[0]===1)?.[1] - notes.find(n=>n[0]===0)?.[1], 12, 'octave affects played notes');
+e.sim_key(5,0); run(200);
+console.log('Factory presets: doubled piano, octave and fine; original scenes shifted to 2–4 OK');

@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const {instance} = await WebAssembly.instantiate(readFileSync(new URL('../build/sim-site/lgs.wasm',import.meta.url)),{});
+const e=instance.exports;
+assert.equal(e.sim_init(44100),0);
+const staged=new Uint8Array(e.memory.buffer,e.sim_dx7_stage(),128);
+const seed=(slot,name)=>{staged.fill(0);staged.set(new TextEncoder().encode(name.padEnd(10,' ')),118);assert.equal(e.sim_catalog_seed_dx7(slot),1)};
+const str=ptr=>{let a=new Uint8Array(e.memory.buffer,ptr,11),n=a.indexOf(0);return new TextDecoder().decode(a.slice(0,n<0?11:n))};
+const name=p=>str(e.sim_performance_name(p));
+seed(0,'FULLTINES');e.sim_performance_patch(1,0x8000);
+const before=e.sim_user_bank_reads();assert.equal(name(1),'FULLTINES');const first=e.sim_user_bank_reads();assert.equal(first,before+1);
+for(let i=0;i<100;i++)assert.equal(name(1),'FULLTINES');assert.equal(e.sim_user_bank_reads(),first,'redraws do not re-read DX7');
+seed(0,'NEW NAME');assert.equal(name(1),'NEW NAME');assert.equal(e.sim_user_bank_reads(),first+1,'bank update invalidates cached name');
+seed(1,'OTHER');e.sim_performance_patch(1,0x8001);assert.equal(name(1),'OTHER');
+e.sim_performance_patch(0,0x8000);assert.equal(name(0),'NEW NAME');assert.equal(name(1),'OTHER','layers have independent names');
+e.sim_performance_patch(1,30);assert.notEqual(name(1),'OTHER','switch to factory');
+e.sim_performance_patch(2,0x8002);assert.equal(name(2),'DX7 User','missing voice uses fallback');
+seed(2,'RECOVERED');assert.equal(name(2),'RECOVERED','a later successful write recovers the name');
+console.log('Performance DX7 names: cached reads, updates, slot changes and separate layers OK');

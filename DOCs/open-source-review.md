@@ -1,6 +1,6 @@
 # Open-source publication review
 
-Status: source publication review. This is an inventory and evidence trail, not a legal opinion or proof that all third-party rights are cleared. A current firmware package is not published here.
+Status: source publication review. This is an inventory and evidence trail, not a legal opinion or proof that all third-party rights are cleared. Published firmware packages are available in the repository's releases.
 
 ## Project and source
 
@@ -16,13 +16,13 @@ Status: source publication review. This is an inventory and evidence trail, not 
 - Device builds read `uboot.boot`, `cfg_tool.bin` and `cfg/eq_cfg_hw.bin` from a separate JieLi AC79 SDK. Their local SHA-256 values matched the references in `src/tools/build.py`; `fm1pkg_make.py` incorporates those files in the package. The project documents them as Apache-2.0 and the pi32v2 toolchain as vendor-supplied. This verifies local inputs against the build references, not the provenance or notices of every component of a future distributed package. Verify the SDK revision and corresponding-source obligations, and preserve applicable notices.
 - The separate M-VAVE SMK37 OPEN application has its own SDK linking exception and separately licensed binary SDK. Do not assume that exception applies to FM-Live. Identify actual build inputs rather than importing another project's permissions by analogy.
 - An inherited LiveGomezSynth 0.1.14 release snapshot and the automatic Pages and GitHub Release workflows that targeted it were excluded from this public source copy. That snapshot is not the current source build.
-- Version 1.6.14 was built locally with provenance, flash, register and memory checks. The user approved behavior on predecessor experimental builds; the 1.6.14 package itself and long-duration stability are not established by those tests. Version 1.6.15 updates the startup screen name and still requires physical validation. Existing old test failures and golden references require separate review; see [test plan](08-test-plan.md).
+- Version 1.7.0 packages the current milestone. The owner validated the pad protection and DX7 response changes on experimental builds, not the final 1.7.0 package. Long-duration stability and first installation remain unverified. Existing old test failures and golden references require separate review; see [test plan](08-test-plan.md).
 
 ## Safety and documentation
 
 - Only SMK-37 Pro is supported by evidence from this project. The inherited [installation guide](install-guide.md) is historical, not validated for the current package. A new [preparation guide](install-safety.md) separates known facts from unverified procedures. Before distribution, document and verify exact first-install and update prerequisites, device identity, memory compatibility, backup, interrupted transfer and recovery for the actual package. A simulator identity record is not a complete flash or calibration backup.
 - Some legacy development documents describe older source and behavior. Check user-facing links and instructions against current code. The current simulator guide is [here](../src/web/sim/README.md); standalone build dependencies still need verification on a clean computer.
-- The repository currently includes local work based on `develop`, including 1.6.13/1.6.14 changes not yet committed when this branch was created. Review and record the exact source revision used to build any future distributed binary.
+- Record the exact source revision used to build each distributed binary.
 
 ## Privacy and publication
 
