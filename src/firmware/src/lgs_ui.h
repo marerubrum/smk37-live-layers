@@ -949,9 +949,9 @@ static void performance_fx_reset(void)
     say("NIVEIS REDEFINIDOS", COL_ACC, 1500u); ui_dirty = 1u;
 }
 
-static uint32_t nav_fx_release_at[4];
-static uint8_t nav_fx_released, nav_fx_seen;
-#define NAV_FX_RELEASE_MS 35u
+static uint32_t nav_pad_release_at[16];
+static uint16_t nav_pad_released, nav_pad_seen;
+#define NAV_PAD_RELEASE_MS 35u
 
 static void knobs_poll(void)
 {
@@ -1131,10 +1131,20 @@ static void global_mute_toggle(void)
 static void pad_press(uint32_t p)
 {
     if (smk_controller_active && lgs_midi_bridge_ready) {
+        nav_pad_seen &= (uint16_t)~(1u << p);
         lgs_ctl_pad(&lgs_midi_bridge.controller, p, pad_vel);
         midi_show_control(MIDI_VIEW_PAD, p, 0u);
         return;
     }
+    /* Command pads accept the first touch immediately; a rebound from the
+     * same pad is ignored. Drum hits and MIDI pads retain their own handling. */
+    if (!(mode == M_PATCH && drum_pads && ov == OV_NONE)) {
+        uint32_t bit = 1u << p;
+        if ((nav_pad_seen & bit) && (!(nav_pad_released & bit) ||
+            fm1_ms - nav_pad_release_at[p] < NAV_PAD_RELEASE_MS)) return;
+        nav_pad_seen |= (uint16_t)bit;
+        nav_pad_released &= (uint16_t)~bit;
+    } else nav_pad_seen &= (uint16_t)~(1u << p);
     if (ov == OV_CHECK && check_latched && p == 15u) {
         lgs_diagnostic_voices = 0u; check_latched = 0u; ov = OV_NONE; ui_dirty = 1u; return;
     }
@@ -1163,14 +1173,7 @@ static void pad_press(uint32_t p)
         else if (!scene_pad_bank) {
             if (p < 11u) layer_toggle(p - 8u);
             else if (p == 11u) global_mute_toggle();
-            else {
-                uint32_t i = p - 12u, bit = 1u << i;
-                if (!(nav_fx_seen & bit) || ((nav_fx_released & bit) && fm1_ms - nav_fx_release_at[i] >= NAV_FX_RELEASE_MS)) {
-                    nav_fx_seen |= (uint8_t)bit;
-                    nav_fx_released &= (uint8_t)~bit;
-                    performance_fx_open((int8_t)i);
-                }
-            }
+            else performance_fx_open((int8_t)(p - 12u));
         } else if (p == 15u) {
             check_latched = 1u; ov = OV_CHECK;
             lgs_diagnostic_voices = 1u;
@@ -1187,10 +1190,9 @@ static void pad_press(uint32_t p)
 
 static void pad_release(uint32_t p)
 {
-    if (!smk_controller_active && p >= 12u && p < 16u) {
-        uint32_t i = p - 12u;
-        nav_fx_release_at[i] = fm1_ms;
-        nav_fx_released |= (uint8_t)(1u << i);
+    if (nav_pad_seen & (1u << p)) {
+        nav_pad_release_at[p] = fm1_ms;
+        nav_pad_released |= (uint16_t)(1u << p);
     }
     if (smk_controller_active && lgs_midi_bridge_ready) {
         lgs_ctl_pad(&lgs_midi_bridge.controller, p, 0);
