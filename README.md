@@ -4,15 +4,15 @@
 
 The keyboard can be used as a standalone three-layer synthesizer or as a MIDI controller with USB audio playback. The simulator runs the firmware's synthesis and interface code in a browser, and includes MIDI configuration, a DX7 voice library, favorites, performances and backups. Browser simulation does not reproduce every hardware or USB-audio behavior.
 
-The current source is **1.6.14**. This repository publishes source code; a current firmware package and a validated first-install procedure are not supplied here. See [the project review](DOCs/open-source-review.md) for provenance and testing limitations. Some older development checkouts contain an inherited **0.1.14** package; it is not this version.
+The current source is **1.6.15**. This repository publishes source code; a current firmware package and a validated first-install procedure are not supplied here. See [the project review](DOCs/open-source-review.md) for provenance and testing limitations. Some older development checkouts contain an inherited **0.1.14** package; it is not this version.
 
 ## Provenance and license
 
-SMK37 Live Layers contains code derived from the GPL-3.0-only LiveGomezSynth/SMKSYNTH source and other acknowledged components. Original copyright and SPDX notices are retained. Review [`src/PROVENANCE.md`](src/PROVENANCE.md), [`src/LICENSE`](src/LICENSE), and [`src/THIRD_PARTY.md`](src/THIRD_PARTY.md) for lineage and notices. Existing firmware screens, build paths and internal identifiers may still use earlier names; the `LIVEGMZ` family and device identity are retained for compatibility.
+SMK37 Live Layers contains code derived from the GPL-3.0-only LiveGomezSynth/SMKSYNTH source and other acknowledged components. Original copyright and SPDX notices are retained. Review [`src/PROVENANCE.md`](src/PROVENANCE.md), [`src/LICENSE`](src/LICENSE), and [`src/THIRD_PARTY.md`](src/THIRD_PARTY.md) for lineage and notices. Some build paths and internal identifiers still use earlier names; the `LIVEGMZ` family and device identity are retained for compatibility.
 
 ## Current status
 
-- Current milestone: `1.6.0`; current source version: `1.6.14`. The synth interface review is complete, and CPU optimization is in progress. Some detailed measurements remain in the private development workspace and are not included here.
+- Current milestone: `1.6.0`; current source version: `1.6.15`. Version 1.6.15 updates the startup screen name; its final package still needs physical validation. The synth interface review is complete, and CPU optimization is in progress. Some detailed measurements remain in the private development workspace and are not included here.
 - MIDI mode supports Bass Down, stereo or summed mono USB audio, automatic output gain, a linked peak limiter and underflow smoothing. The owner accepted the experimental behavior in practical use; the final regular packages have not themselves been validated on the instrument.
 - The owner confirmed physical MIDI and USB audio with Audio Evolution, pad CC and colors, catalog selection, performance and preset backup recovery, and the displayed parameters of all four synth effects. These reports do not validate every backup scenario or long-duration stability.
 - Mixed FM6 and SYN audio deadline overruns occurred during both stable and experimental testing; a restart remains unexplained. The C05 experimental test showed lower mixer-group time with two layers and zero sends, and the owner reported no audible issue. This does not establish stability under every load.

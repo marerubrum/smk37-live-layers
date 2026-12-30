@@ -185,7 +185,8 @@ static void splash_draw(uint32_t s)
     int32_t top = (int32_t)(s * 120u);
     cv_begin(240, 120, bg);
     if (s == 0u) {
-        cv_text2x(76, "SMK FM LIVE", fg, bg);
+        cv_text2x(38, "SMK37", fg, bg);
+        cv_text2x(76, "LIVE LAYERS", fg, bg);
         cv_rect(25, 114, 190, 2, RGB(0, 120, 255));
     } else {
         {

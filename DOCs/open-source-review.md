@@ -16,7 +16,7 @@ Status: source publication review. This is an inventory and evidence trail, not 
 - Device builds read `uboot.boot`, `cfg_tool.bin` and `cfg/eq_cfg_hw.bin` from a separate JieLi AC79 SDK. Their local SHA-256 values matched the references in `src/tools/build.py`; `fm1pkg_make.py` incorporates those files in the package. The project documents them as Apache-2.0 and the pi32v2 toolchain as vendor-supplied. This verifies local inputs against the build references, not the provenance or notices of every component of a future distributed package. Verify the SDK revision and corresponding-source obligations, and preserve applicable notices.
 - The separate M-VAVE SMK37 OPEN application has its own SDK linking exception and separately licensed binary SDK. Do not assume that exception applies to FM-Live. Identify actual build inputs rather than importing another project's permissions by analogy.
 - An inherited LiveGomezSynth 0.1.14 release snapshot and the automatic Pages and GitHub Release workflows that targeted it were excluded from this public source copy. That snapshot is not the current source build.
-- Current 1.6.14 was built locally with provenance, flash, register and memory checks. The user approved behavior on predecessor experimental builds; the 1.6.14 package itself and long-duration stability are not established by those tests. Existing old test failures and golden references require separate review; see [test plan](08-test-plan.md).
+- Version 1.6.14 was built locally with provenance, flash, register and memory checks. The user approved behavior on predecessor experimental builds; the 1.6.14 package itself and long-duration stability are not established by those tests. Version 1.6.15 updates the startup screen name and still requires physical validation. Existing old test failures and golden references require separate review; see [test plan](08-test-plan.md).
 
 ## Safety and documentation
 
@@ -33,5 +33,5 @@ Status: source publication review. This is an inventory and evidence trail, not 
 
 ## Project name
 
-- Current visible names include `SMK FM-Live Pro`, `SMK FM Live`, and `FM-Live`; internal identity `LIVEGMZ` and package/build names come from the predecessor and must not be changed casually because compatibility may depend on them.
+- Historical names include `SMK FM-Live Pro`, `SMK FM Live`, and `FM-Live`; internal identity `LIVEGMZ` and package/build names come from the predecessor and must not be changed casually because compatibility may depend on them.
 - The project owner selected the name **SMK37 Live Layers** for the public repository. Firmware identifiers and historical names remain unchanged for compatibility and attribution.

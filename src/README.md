@@ -1,6 +1,6 @@
 # LiveGomezSynth firmware (`/src`)
 
-**Current FM-Live publication preparation:** this file retains historical upstream material. The inherited `release/latest` and `DOCs/install-guide.md` do not describe a validated installation of FM-Live 1.6.14. See [publication review](../DOCs/open-source-review.md) and the [project overview](../README.md) for current status and limitations.
+**Current SMK37 Live Layers source:** this file retains historical upstream material. The inherited `release/latest` and `DOCs/install-guide.md` do not describe a validated installation of the current firmware. See [publication review](../DOCs/open-source-review.md) and the [project overview](../README.md) for current status and limitations. Version 1.6.15 updates the startup screen name and still requires physical validation.
 
 Project overview, current status, risks and credits: [../README.md](../README.md).
 
