@@ -68,10 +68,10 @@
             <input id="vel" type="range" min="1" max="127" value="100"
           /><output id="velocityValue" for="vel">100</output></label>
           <label>Curva de velocity — teclas
-            <select id="keyVelocityCurve"><option value="0">Balanceada</option><option value="1">Suave</option><option value="2">Linear</option><option value="3">Impulso</option></select>
+            <select id="keyVelocityCurve"><option value="2">Pesada</option><option value="0">Balanceada</option><option value="1">Leve</option><option value="3">Fixa (110)</option></select>
           </label>
           <label>Curva de velocity — pads
-            <select id="padVelocityCurve"><option value="0">Balanceada</option><option value="1">Suave</option><option value="2">Linear</option><option value="3">Impulso</option></select>
+            <select id="padVelocityCurve"><option value="2">Pesada</option><option value="0">Balanceada</option><option value="1">Leve</option><option value="3">Fixa (110)</option></select>
           </label>
           <label>Modo virtual
             <select id="virtualMode"><option value="0">SYNTH</option><option value="1">MIDI</option></select>
@@ -238,11 +238,11 @@
               <summary>Teclado</summary>
               <label>Canal <input id="midiKeyChannel" type="number" min="1" max="16"></label>
               <label>Nota base <input id="midiKeyBase" type="number" min="0" max="91"></label>
-              <label>Curva de velocity <select id="midiKeyCurve"><option value="0">Balanceada</option><option value="1">Suave</option><option value="2">Linear</option><option value="3">Impulso</option></select></label>
+              <label>Curva de velocity <select id="midiKeyCurve"><option value="2">Pesada</option><option value="0">Balanceada</option><option value="1">Leve</option><option value="3">Fixa (110)</option></select></label>
             </details>
             <details class="midi-editor-card midi-editor-details">
               <summary>Velocity dos pads</summary>
-              <label>Curva de velocity <select id="midiPadCurve"><option value="0">Balanceada</option><option value="1">Suave</option><option value="2">Linear</option><option value="3">Impulso</option></select></label>
+              <label>Curva de velocity <select id="midiPadCurve"><option value="2">Pesada</option><option value="0">Balanceada</option><option value="1">Leve</option><option value="3">Fixa (110)</option></select></label>
               <p class="hint">Cada pad também pode usar nota e canal próprios na tabela abaixo.</p>
             </details>
             <details class="midi-editor-card midi-editor-details">
@@ -294,13 +294,13 @@
               <li><b>OCT−</b> e <b>OCT+</b> deslocam a faixa em 12 semitons, até duas oitavas para cada lado. As luzes indicam a direção do deslocamento; pressione os dois botões juntos para voltar ao centro.</li>
               <li>No perfil padrão, as teclas e os controles principais usam o canal MIDI 1; os pads enviam notas 36–51 pelo canal 10. Canais e funções podem ser alterados na aba <b>Modo MIDI</b>.</li>
               <li>O pedal envia sustain CC64. A roda esquerda envia Pitch Bend; a direita envia modulação CC1.</li>
-              <li>O simulador permite escolher curvas independentes para teclas e pads: Balanceada (padrão), Suave, Linear ou Impulso. Use a tecla e o pad virtuais e confira os valores no monitor MIDI.</li>
+              <li>O simulador permite escolher curvas independentes para teclas e pads: Pesada, Balanceada (padrão), Leve ou Fixa (110). Use a tecla e o pad virtuais e confira os valores no monitor MIDI.</li>
               <li>Faders 1–4 enviam CC20–23 no banco 1 e CC24–27 no banco 2. Pressione <b>FADER BANK</b> para alternar.</li>
               <li>No perfil padrão, knobs K1–K7 enviam CC70–76 no banco 1 e CC102–108 no banco 2. Pressione <b>KNOB BANK</b> para alternar. K8 ajusta o volume geral de saída sem enviar CC7.</li>
               <li>Toque <b>GLOBE</b> para abrir MIDI GLOBAL: K1 e K2 escolhem as curvas, K3 ajusta o pitch bend, K4 escolhe a duplicação de oitava e K5 alterna o retorno USB entre estéreo e mono, ambos com prévia ao vivo. K8 inicia ou finaliza a calibração das rodas. Pressione PARA para salvar ou GLOBE para cancelar. Se a gravação não puder ser concluída, a tela informa que não foi salva e permite tentar novamente ou cancelar.</li>
               <li>O retorno USB no modo MIDI tem ganho automático de aproximadamente +6 dB em estéreo ou +9 dB em mono e limitador de picos automático, sem controles adicionais. Na falta de áudio USB, uma transição curta suaviza a interrupção e a retomada.</li>
               <li>No modo MIDI, pressione <b>SEQ REC</b> para abrir ou fechar o diagnóstico de áudio. Ele mostra pico e RMS aproximados da entrada USB, da mistura após estéreo/mono e da saída após o volume geral; também mostra picos máximos e contadores. USB FALTA indica falta de amostras para um bloco; BUF MIN é a menor reserva medida no início de um bloco e FALT é a quantidade que faltou no último evento, em quadros USB. As leituras são digitais e a medição só funciona enquanto a tela está aberta.</li>
-              <li>As curvas têm piso de velocity 22 para as teclas físicas no MIDI e no synth, e para pads MIDI configurados como notas. O aftertouch dos pads continua independente.</li>
+              <li>As curvas têm piso de velocity 25 para as teclas físicas no MIDI e no synth, e para pads MIDI configurados como notas. O aftertouch dos pads continua independente.</li>
               <li>Na tela inicial, o visor mostra o volume de áudio e as curvas de velocity. Ao tocar ou mover um controle, apresenta temporariamente as informações correspondentes. No simulador, a aba <b>Modo MIDI</b> permite configurar e transferir os perfis.</li>
             </ul>
           </article>

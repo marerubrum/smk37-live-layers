@@ -68,14 +68,16 @@ Toque **GLOBE** para abrir a tela; toque GLOBE novamente para cancelar. **PARA**
 
 | Knob | Ajuste |
 | --- | --- |
-| K1 | Curva de velocity das teclas: BALANCED, SOFT, LINEAR ou BOOST. |
+| K1 | Curva de velocity das teclas: HARD, BALANCED, SOFT ou FIXED (110). |
 | K2 | Curva de velocity dos pads. |
 | K3 | Faixa de pitch bend, de 1 a 12 semitons. O instrumento envia a configuração ao host, que precisa reconhecê-la para aplicar a mesma faixa. |
 | K4 | Duplicação de oitava: OFF, DOWN, UP ou BASS DOWN. |
 | K5 | Retorno de áudio USB em STEREO ou MONO. |
 | K8 | Inicia ou finaliza a calibração das rodas. |
 
-K4 e K5 podem ser experimentados com a tela aberta. Salve com PARA para manter a configuração. As teclas físicas no MIDI e no synth, e os pads MIDI configurados como nota, usam piso de velocity 22; o aftertouch dos pads é independente.
+HARD responde de forma mais contida, BALANCED aumenta a resposta, SOFT facilita velocities altas e FIXED envia sempre 110. As três curvas dinâmicas partem de 25; FIXED não varia com o toque. Perfis antigos que usavam LINEAR passam a HARD; os que usavam BOOST passam a FIXED e devem ser revisados.
+
+K4 e K5 podem ser experimentados com a tela aberta. Salve com PARA para manter a configuração. As teclas físicas no MIDI e no synth, e os pads MIDI configurados como nota, usam piso de velocity 25; o aftertouch dos pads é independente.
 
 **BASS DOWN:** acrescenta uma nota uma oitava abaixo da nota mais grave elegível quando ela é tocada. Ao soltar a nota grave, não promove automaticamente outra tecla que já estava pressionada: aguarde uma nova pressão. O pedal é considerado; há uma janela de um segundo para liberar a seleção do baixo sustentado. Repetir a mesma nota pode reativar a duplicação. O resultado audível do sustain também depende do instrumento virtual.
 

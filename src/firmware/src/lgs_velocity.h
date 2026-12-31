@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #pragma once
 
-enum { LGS_VEL_BALANCED, LGS_VEL_SOFT, LGS_VEL_RAW, LGS_VEL_BOOST, LGS_VEL_N };
+/* Keep the stored IDs: balanced remains the default, old linear becomes hard,
+   and old boost becomes fixed. The display order is handled separately. */
+enum { LGS_VEL_BALANCED, LGS_VEL_SOFT, LGS_VEL_HARD, LGS_VEL_FIXED, LGS_VEL_N };
 static uint8_t lgs_key_velocity_curve = LGS_VEL_BALANCED;
 static uint8_t lgs_pad_velocity_curve = LGS_VEL_BALANCED;
 
@@ -11,33 +13,26 @@ static void lgs_velocity_curves_set(uint32_t key_curve, uint32_t pad_curve)
     lgs_pad_velocity_curve = (uint8_t)(pad_curve < LGS_VEL_N ? pad_curve : LGS_VEL_BALANCED);
 }
 
-static uint32_t lgs_velocity_curve_unscaled(uint32_t velocity, uint32_t curve)
-{
-    uint32_t q, delta;
-    if (!velocity) return 0;
-    if (velocity > 127u) velocity = 127u;
-    if (curve == LGS_VEL_RAW || curve >= LGS_VEL_N) return velocity;
-    if (curve == LGS_VEL_SOFT) {
-        q = 127u - velocity;
-        return 127u - q * q / 127u;
-    }
-    if (curve == LGS_VEL_BOOST) {
-        if (velocity <= 32u) return velocity;
-        q = velocity - 32u;
-        delta = q * (127u - velocity) / 380u;
-        return velocity + delta;
-    }
-    if (velocity <= 48u) return velocity;
-    q = velocity - 48u;
-    delta = q * (79u - q) * 32u / 7900u;
-    return velocity - delta;
-}
-
-/* Preserve note-off zero; map curve outputs 1..127 proportionally to 22..127. */
+/* Zero remains note-off; the dynamic range starts at 25. Percentages apply to
+   the range above the floor, so even the lightest note stays at 25. */
 static uint32_t lgs_velocity_apply_curve(uint32_t velocity, uint32_t curve)
 {
-    uint32_t value = lgs_velocity_curve_unscaled(velocity, curve);
-    return value ? 22u + (value - 1u) * 105u / 126u : 0u;
+    if (!velocity) return 0;
+    if (velocity > 127u) velocity = 127u;
+    if (curve == LGS_VEL_FIXED) return 110u;
+    uint32_t raw = velocity;
+    if (velocity > 48u)
+        raw -= (velocity - 48u) * (127u - velocity) * 32u / 7900u;
+    uint32_t range = (raw - 1u) * 102u / 126u;
+    range = (range * 105u + 50u) / 100u;
+    if (range > 102u) range = 102u;
+    if (curve == LGS_VEL_HARD) {
+        uint32_t linear = (velocity - 1u) * 102u / 126u;
+        range -= range * (102u - range) / 510u;
+        if (linear < range) range = linear;
+    }
+    if (curve == LGS_VEL_SOFT) range = (range * 125u + 50u) / 100u;
+    return range >= 102u ? 127u : 25u + range;
 }
 
 static uint32_t lgs_velocity_key_apply(uint32_t velocity)
@@ -46,3 +41,14 @@ static uint32_t lgs_velocity_pad_apply(uint32_t velocity)
 { return lgs_velocity_apply_curve(velocity, lgs_pad_velocity_curve); }
 static uint32_t lgs_velocity_apply(uint32_t velocity)
 { return lgs_velocity_key_apply(velocity); }
+
+/* HARD, BALANCED, SOFT, FIXED while retaining the on-disk IDs above. */
+static uint8_t lgs_velocity_step(uint8_t curve, int32_t delta)
+{
+    static const uint8_t order[LGS_VEL_N] = { LGS_VEL_HARD, LGS_VEL_BALANCED, LGS_VEL_SOFT, LGS_VEL_FIXED };
+    uint32_t pos = 0;
+    for (uint32_t i = 0; i < LGS_VEL_N; i++) if (order[i] == curve) { pos = i; break; }
+    int32_t next = ((int32_t)pos + delta) % LGS_VEL_N;
+    if (next < 0) next += LGS_VEL_N;
+    return order[next];
+}

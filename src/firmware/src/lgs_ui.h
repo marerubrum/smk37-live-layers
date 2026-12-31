@@ -991,8 +991,8 @@ static void knobs_poll(void)
             ui_dirty = 1u;
         }
         if (midi_vel_config && !midi_config_saving) {
-            if (d[0]) midi_vel_key = (uint8_t)wrap((int32_t)midi_vel_key + d[0], LGS_VEL_N);
-            if (d[1]) midi_vel_pad = (uint8_t)wrap((int32_t)midi_vel_pad + d[1], LGS_VEL_N);
+            if (d[0]) midi_vel_key = (uint8_t)lgs_velocity_step(midi_vel_key, d[0]);
+            if (d[1]) midi_vel_pad = (uint8_t)lgs_velocity_step(midi_vel_pad, d[1]);
             if (d[2]) midi_global_edit.bend_range = (uint8_t)clampi((int32_t)midi_global_edit.bend_range + d[2], 1, 12);
             if (d[3]) {
                 midi_octave_double_edit = (uint8_t)wrap((int32_t)midi_octave_double_edit + d[3], 4);
@@ -1916,7 +1916,7 @@ static void midi_center(int y, const char *s, uint16_t color)
 
 static void midi_graph_draw(void)
 {
-    static const char *const VEL_NAME[LGS_VEL_N] = {"BALANCED", "SOFT", "LINEAR", "BOOST"};
+    static const char *const VEL_NAME[LGS_VEL_N] = {"BALANCED", "SOFT", "HARD", "FIXED"};
     lgs_controller_t *c = &lgs_midi_bridge.controller;
     const lgs_midi_assignment_t *a = 0;
     uint32_t notes = 0, view = midi_view, value = midi_view_value, sig[3], batt = midi_battery_bars();
@@ -2035,7 +2035,7 @@ static uint8_t midi_config_graph_active;
 static void midi_config_graph_draw(void)
 {
     static uint32_t old_sig[4];
-    static const char *const vel[] = {"BALANCED", "SOFT", "LINEAR", "BOOST"};
+    static const char *const vel[] = {"BALANCED", "SOFT", "HARD", "FIXED"};
     static const char *const oct[] = {"OFF", "DOWN", "UP", "BASS DOWN"};
     static const char *const labels[] = {"TECLAS", "PADS", "PITCH BEND", "OITAVA", "AUDIO", "RODAS"};
     static const char *const keys[] = {"K1", "K2", "K3", "K4", "K5", "K8"};
@@ -2129,7 +2129,7 @@ static void midi_diag_rows(void)
 
 static void screen_controller(void)
 {
-    static const char *const VEL_NAME[LGS_VEL_N] = {"BALANCED", "SOFT", "LINEAR", "BOOST"};
+    static const char *const VEL_NAME[LGS_VEL_N] = {"BALANCED", "SOFT", "HARD", "FIXED"};
     if (lgs_midi_audio_diag_active) { midi_diag_rows(); return; }
     if (midi_vel_config) {
         rowf(0, COL_WHITE, "MIDI GLOBAL", 0, 0, 0);
