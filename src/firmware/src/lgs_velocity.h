@@ -28,7 +28,8 @@ static uint32_t lgs_velocity_apply_curve(uint32_t velocity, uint32_t curve)
     if (range > 102u) range = 102u;
     if (curve == LGS_VEL_HARD) {
         uint32_t linear = (velocity - 1u) * 102u / 126u;
-        range -= range * (102u - range) / 510u;
+        /* More resistant through the middle; preserve both endpoints. */
+        range -= range * (102u - range) / 255u;
         if (linear < range) range = linear;
     }
     if (curve == LGS_VEL_SOFT) range = (range * 125u + 50u) / 100u;

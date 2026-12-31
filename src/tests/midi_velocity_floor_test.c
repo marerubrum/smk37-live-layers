@@ -18,6 +18,8 @@ int main(void) {
   assert(lgs_velocity_apply_curve(1000,curve)==(curve == LGS_VEL_FIXED ? 110u : 127u));
  }
  lgs_velocity_curves_set(LGS_VEL_SOFT,LGS_VEL_FIXED);
+ assert(lgs_velocity_apply_curve(64, LGS_VEL_HARD) == 64);
+ assert(lgs_velocity_apply_curve(64, LGS_VEL_BALANCED) == 74);
  assert(lgs_velocity_key_apply(1)==25 && lgs_velocity_pad_apply(1)==110);
  assert(lgs_velocity_key_apply(0)==0 && lgs_velocity_pad_apply(0)==0);
  assert(lgs_velocity_step(LGS_VEL_HARD,1)==LGS_VEL_BALANCED);
