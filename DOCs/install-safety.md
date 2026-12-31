@@ -5,7 +5,7 @@ This document describes what to check before installing. It is **not yet a compl
 ## Device and firmware
 
 - The development and reported physical tests concern an M-VAVE SMK-37 Pro. Do not use the Pro package on an Elite, MKE-P37, FM-1 or another model on the assumption that it is interchangeable.
-- Identify the exact firmware currently installed and retain its matching, verified package and its installation and recovery instructions. The current build tools produce an SMK-37 Pro package; the local test server expects the identity `SMK-37 Pro_20000`. This does not prove every installer accepts it or that installation from stock works.
+- Identify the exact firmware currently installed and retain its matching, verified package and its installation and recovery instructions. The build defaults to `SMK-37 Pro_20000`; an experimental Elite target produces `SMK-37 Elite_20000` and has not been validated on an Elite. The local test server expects the Pro identity. None of these identities proves that an installer accepts the package or that installation from stock works.
 - Some older development checkouts contain a historical LiveGomezSynth 0.1.14 snapshot in `src/release/latest`. It is not a current SMK37 Live Layers package. Do not install it as the current version.
 - Review the version and SHA-256 of the exact package against its trusted source. A matching hash establishes file integrity relative to that source, not device compatibility, authenticity of the source, or successful recovery.
 

@@ -33,9 +33,10 @@ state.personal = Array(128).fill(0); state.personal[0]=30; state.personal[1]=31;
 const confirmations = [];
 const confirmReplies = [];
 let confirmResult = true, bankInitialized = true;
-const input = { id: "smk-in", name: "SMK-37 Pro Midi", state: "connected", onmidimessage: null };
+const model = process.env.SMK_TEST_ELITE === '1' ? 'Elite' : 'Pro';
+const input = { id: "smk-in", name: `SMK-37 ${model} Midi`, state: "connected", onmidimessage: null };
 const output = {
-  id: "smk-out", name: "SMK-37 Pro Midi", state: "connected",
+  id: "smk-out", name: `SMK-37 ${model} Midi`, state: "connected",
   send(packet) {
     const request = protocol.parseFrame(packet), body = request.body;
     state.commands.push(request.command);

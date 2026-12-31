@@ -65,7 +65,7 @@
       const option = new Option(`${port.name || "Dispositivo MIDI"}${port.manufacturer ? ` · ${port.manufacturer}` : ""}`, port.id);
       select.add(option);
     }
-    const preferred = Array.from(select.options).find((option) => /SMK.?37.?Pro/i.test(option.text));
+    const preferred = Array.from(select.options).find((option) => /SMK.?37.?(?:Pro|Elite)/i.test(option.text));
     select.value = ports.has(previous) ? previous : preferred?.value || "";
   }
   function refreshPorts() {
@@ -497,7 +497,7 @@
     if (!staged) return;
     if (JSON.stringify(staged.bytes) !== JSON.stringify(Array.from(Protocol.profileWireBytes(localProfile().profile, staged.slot, Profiles, profileSchema)))) throw Error("O perfil local mudou. Prepare o perfil novamente antes de salvar.");
     const slot = staged.slot;
-    if (!globalThis.confirm(`Salvar o perfil transferido no slot ${slot + 1} do SMK-37 Pro? Esta ação grava a configuração do teclado.`)) return;
+    if (!globalThis.confirm(`Salvar o perfil transferido no slot ${slot + 1} do SMK-37? Esta ação grava a configuração do teclado.`)) return;
     await Protocol.explicitAction(link, "save", slot, staged.transaction);
     const expected = staged.bytes;
     clearStage();

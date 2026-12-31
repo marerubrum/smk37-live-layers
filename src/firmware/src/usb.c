@@ -377,6 +377,9 @@ static const uint8_t STR1[] = {42, 3, 'H', 0, 0xFC, 0, 'g', 0, 'e', 0, 'l', 0, '
 #ifdef FELUCCA_LOADER
 static const uint8_t STR2[] = {30, 3, 'F', 0, 'e', 0, 'l', 0, 'u', 0, 'c', 0, 'c', 0, 'a', 0, ' ', 0, 'U', 0, 'p', 0,
                                'd', 0, 'a', 0, 't', 0, 'e', 0};
+#elif defined(LGS_MODEL_ELITE)
+static const uint8_t STR2[] = {36, 3, 'S', 0, 'M', 0, 'K', 0, '-', 0, '3', 0, '7', 0, ' ', 0, 'E', 0, 'l', 0,
+                               'i', 0, 't', 0, 'e', 0, ' ', 0, 'M', 0, 'i', 0, 'd', 0, 'i', 0};
 #else
 static const uint8_t STR2[] = {32, 3, 'S', 0, 'M', 0, 'K', 0, '-', 0, '3', 0, '7', 0, ' ', 0, 'P', 0, 'r', 0, 'o', 0,
                                ' ', 0, 'M', 0, 'i', 0, 'd', 0, 'i', 0};

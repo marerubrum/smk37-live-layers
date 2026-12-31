@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""LiveGomezSynth build (SMK-37 Pro only): app + update loader + installable .fwsc package.
+"""LiveGomezSynth build: SMK-37 Pro or experimental Elite .fwsc package.
 
-  tools/lgs_build.py [--version <src/VERSION>] [--id 20000] [--family LIVEGMZ] [--sdk PATH]
+  tools/lgs_build.py [--model pro|elite] [--version <src/VERSION>] [--id 20000] [--family LIVEGMZ] [--sdk PATH]
 
 Wraps the build steps in build.py (imported from the SMKSYNTH/OberVave code base, see ../PROVENANCE.md) without its
 SMKSYNTH-specific release gating. Environment: JIELI_TOOLCHAIN (JieLi Linux toolchain), AC79_SDK (JieLi AC79 SDK
@@ -27,8 +27,9 @@ APP_SLOT = 0x50000          # 320 KiB; the user-data region starts at 0x55000 (T
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", choices=("pro", "elite"), default="pro", help="target model; Elite is experimental and not hardware validated")
     ap.add_argument("--version", default=(Path(__file__).resolve().parent.parent / "VERSION").read_text().strip(), help="shown on the instrument (APP_VER); default: src/VERSION")
-    ap.add_argument("--id", default="20000", help="3-5 digit identity suffix: 'SMK-37 Pro_<id>'")
+    ap.add_argument("--id", default="20000", help="3-5 digit identity suffix")
     ap.add_argument("--family", default="LIVEGMZ", help="flash owner tag, 1..7 of A-Z 0-9 (D-01)")
     ap.add_argument("--sdk", type=Path, default=os.environ.get("AC79_SDK"), help="JieLi AC79 SDK checkout")
     a = ap.parse_args()
@@ -42,7 +43,7 @@ def main():
     b.BOARD = "smk37"
     fm1pkg_make.set_board("smk37")
     b.APP_SLOT = fm1pkg_make.APP_SLOT = APP_SLOT
-    b.PRODUCT = f"{b.MODELS['pro']}_{a.id}"
+    b.PRODUCT = f"{b.MODELS[a.model]}_{a.id}"
     if len(b.PRODUCT) > 20:
         raise SystemExit("identity exceeds the 20-marker package identity")
     for chk in ("check_provenance.py", "check_flash_writes.py"):   # flash-safety gates (DOCs/06): a failure stops the build
@@ -51,6 +52,9 @@ def main():
     b.VERSION = a.version
     b.VOICE_HARDWARE = True     # the SMKSYNTH 1.2.0 product profile: isolated store, bounded app file
     b.BOARD_DEFS["smk37"] = [*b.BOARD_DEFS["smk37"], "-DOBV_VOICE_HW=1", "-DLGS_VOICE_COUNT=16", "-DLGS_DEBUG_VOICE_POOL=1"]
+    if a.model == "elite":
+        b.BOARD_DEFS["smk37"].append(f'-DSMK_MODEL="{b.MODELS[a.model]}"')
+        b.BOARD_DEFS["smk37"].append('-DLGS_MODEL_ELITE=1')
     os.environ["OBV_DATA_FAMILY"] = a.family
 
     fm1pkg_make.SDK = a.sdk
@@ -75,7 +79,8 @@ def main():
     if flash[0x55000:0x9D000] != b"\xff" * 0x48000:
         raise SystemExit("user-data region overlaps declared boot files")
     pkg = fm1pkg_make.ufw(flash, ota, b.PRODUCT)
-    name = f"livegomezsynth-{a.version}-smk37.fwsc"
+    suffix = "-elite" if a.model == "elite" else ""
+    name = f"livegomezsynth-{a.version}-smk37{suffix}.fwsc"
     (b.OUT / name).write_bytes(pkg)
     print(f"app      {b.OUT / 'obervave.bin'}  {len(img)} B of {APP_SLOT}")
     print(f"loader   {b.LDR / 'ota.bin'}  {len(ota)} B")
